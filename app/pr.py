@@ -8,6 +8,7 @@ from pathlib import Path
 import httpx
 
 from app.models import Ticket
+from app.policy import allowed_repos
 
 
 def _owner_repo(repo_url: str) -> str:
@@ -16,6 +17,8 @@ def _owner_repo(repo_url: str) -> str:
 
 def open_github_pr(ticket: Ticket, pat: str) -> tuple[str, int, str]:
     """Apply ticket.diff to a fresh clone, push branch ticket-{id}, and open a GitHub PR."""
+    if ticket.repo_url.rstrip("/") not in allowed_repos():
+        raise ValueError(f"Refusing PR to non-allowlisted repo: {ticket.repo_url}")
     if not ticket.diff or not ticket.diff.strip():
         raise ValueError("Ticket has no diff to apply.")
 

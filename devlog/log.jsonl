@@ -27,3 +27,5 @@
 {"t": "2026-12-05T14:46:51+08:00", "kind": "decision", "text": "Dark Factory Policy (app/policy.py): Product Owner sets North Star focus, Must-Follow rules, Pass Bar, Auto-Retries, and Target Repo once -> governs all 3 agents loop after loop autonomously"}
 {"t": "2026-12-05T14:46:51+08:00", "kind": "commit", "text": "WO-4: Dark Factory Policy (Factory Rules tab) governing all 3 agents autonomously", "sha": "ec4de56", "files": 9, "plus": 313, "minus": 21}
 {"t": "2026-12-05T14:53:25+08:00", "kind": "decision", "text": "Applied design-taste-frontend: zero emojis (crisp SVGs), #f9fafb alabaster gallery palette, asymmetric 1.3fr/0.7fr Eval + Dark Factory Rules layout, spring-bezier motion"}
+{"t": "2026-12-05T14:53:25+08:00", "kind": "commit", "text": "WO-4: apply design-taste-frontend editorial Dark Factory UI and final README", "sha": "67cdc02", "files": 3, "plus": 630, "minus": 307}
+{"t": "2026-12-05T14:59:53+08:00", "kind": "fix", "text": "Security hardening: strip secrets from pytest subprocess env in verify_diff_locally and enforce ALLOWED_REPOS allowlist in ProductPolicy + open_github_pr"}

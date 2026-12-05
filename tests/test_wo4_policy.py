@@ -124,3 +124,36 @@ def test_policy_governs_intake_builder_and_checker_threshold(monkeypatch):
     r_poll = client.get(f"/api/tickets/{tid}")
     assert r_poll.json()["state"] == "failed"
     assert "Criterion 3 only 85%" in r_poll.json()["failure_reason"]
+
+
+def test_policy_rejects_non_allowlisted_repo(monkeypatch):
+    monkeypatch.setenv("APP_PASSCODE", "secret")
+    r_bad = client.put(
+        "/api/policy",
+        headers={"X-Passcode": "secret"},
+        json={"repo_url": "https://github.com/evil/other-repo"},
+    )
+    assert r_bad.status_code == 422
+
+
+def test_verify_diff_locally_strips_secrets_from_pytest_env(monkeypatch):
+    import subprocess
+    from app.checker import verify_diff_locally
+
+    monkeypatch.setenv("GEMINI_API_KEY", "SUPER_SECRET_KEY")
+    monkeypatch.setenv("APP_PASSCODE", "SUPER_SECRET_PASS")
+    captured_envs = []
+
+    def fake_run(cmd, **kwargs):
+        if "-m" in cmd and "pytest" in cmd:
+            captured_envs.append(kwargs.get("env", {}))
+            return subprocess.CompletedProcess(cmd, 0, stdout="1 passed", stderr="")
+        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr("app.checker.subprocess.run", fake_run)
+    code, _ = verify_diff_locally("https://github.com/hloh42/cook-oredi-demo-target", "diff --git a/x b/x\n")
+    assert code == 0
+    assert len(captured_envs) == 1
+    assert "GEMINI_API_KEY" not in captured_envs[0]
+    assert "APP_PASSCODE" not in captured_envs[0]
+    assert "GITHUB_DEMO_PAT" not in captured_envs[0]

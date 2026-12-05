@@ -1,6 +1,7 @@
 """Independent verifier: local git apply + pytest replay + gemini-decision-1 calibrated grading."""
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -49,9 +50,16 @@ def verify_diff_locally(repo_url: str, diff_text: str) -> tuple[int, str]:
         if applied.returncode != 0:
             return 1, f"git apply failed: {applied.stderr.strip()[:500]}"
 
+        safe_env = {
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "HOME": tmp,
+            "PYTHONPATH": str(repo_dir),
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
         res = subprocess.run(
             [sys.executable, "-m", "pytest", "-q"],
             cwd=str(repo_dir),
+            env=safe_env,
             capture_output=True,
             text=True,
             timeout=45,
