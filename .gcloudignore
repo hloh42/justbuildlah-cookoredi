@@ -1,0 +1,9 @@
+.env
+.git
+.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+devlog/clips/
+devlog/video/
+1stDraft.svg

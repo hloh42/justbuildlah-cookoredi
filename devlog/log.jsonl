@@ -4,3 +4,5 @@
 {"t": "2026-12-05T12:00:28+08:00", "kind": "commit", "text": "WO-0: managed-agent spike verified with slugify on cook-oredi-demo-target", "sha": "d0840ee", "files": 16, "plus": 578, "minus": 35}
 {"t": "2026-12-05T12:15:59+08:00", "kind": "win", "text": "WO-0: managed-agent spike verified on hloh42/cook-oredi-demo-target"}
 {"t": "2026-12-05T12:15:59+08:00", "kind": "metric", "text": "WO-0 antigravity-preview-09-2026 spike: 81.8s, 96009 total tokens, 7 passed, env_deleted=true"}
+{"t": "2026-12-05T12:15:59+08:00", "kind": "commit", "text": "WO-0: verified and documented", "sha": "345dd6b", "files": 3, "plus": 35, "minus": 0}
+{"t": "2026-12-05T12:21:41+08:00", "kind": "decision", "text": "WO-1 skeleton: FastAPI + single-file dark mobile UI + git in Dockerfile for deterministic verify/PR"}

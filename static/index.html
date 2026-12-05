@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cook Oredi? 🍳</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181c24;
+      --border: #2a3140;
+      --text: #f3f5f8;
+      --muted: #9aa6b8;
+      --accent: #ff9f1c;
+      --accent-dark: #c97200;
+      --green: #2ec4b6;
+      --red: #ff595e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+    }
+    .tagline {
+      margin: 6px 0 0;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    input[type="password"], textarea {
+      width: 100%;
+      background: #101319;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #232936;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      touch-action: manipulation;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+      min-height: 68px;
+      font-size: 1.15rem;
+    }
+    .btn-primary:active { background: var(--accent-dark); }
+    .btn-small {
+      width: auto;
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+    }
+    .btn-sub {
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+    label.toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    label.toggle input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #232936;
+      color: var(--muted);
+    }
+    .status-pill.ok { background: rgba(46, 196, 182, 0.18); color: var(--green); }
+    .status-pill.err { background: rgba(255, 89, 94, 0.18); color: var(--red); }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Cook Oredi? 🍳</h1>
+      <p class="tagline">Shout your order. It only comes out when it's cooked oredi.</p>
+      <p class="sub">Voice note → 3 testable criteria → managed build → calibrated check → 1-tap PR</p>
+    </header>
+
+    <section class="card" aria-label="Passcode">
+      <div class="row" style="justify-content: space-between;">
+        <h2>Kitchen Passcode</h2>
+        <span id="passcode-status" class="status-pill">Not checked</span>
+      </div>
+      <div class="row">
+        <input id="passcode-input" type="password" placeholder="Enter passcode (needed for live orders)" autocomplete="off" style="flex: 1;" />
+        <button id="passcode-btn" class="btn btn-small" type="button">Unlock</button>
+      </div>
+      <p class="muted">No passcode? Read-only recorded runs will open without one. Never record personal info.</p>
+    </section>
+
+    <section class="card" aria-label="Place Order">
+      <h2>Place Your Order</h2>
+      <button id="record-btn" class="btn btn-primary" type="button">
+        <span>Order lah 🎙</span>
+        <span class="btn-sub">Hold to talk</span>
+      </button>
+
+      <div class="row">
+        <label class="btn" style="flex: 1;" for="audio-upload">
+          <span>Got voice note already?</span>
+          <span class="btn-sub">Upload audio</span>
+          <input id="audio-upload" type="file" accept="audio/*" hidden />
+        </label>
+        <button id="sample-btn" class="btn" style="flex: 1;" type="button">
+          <span>Try a sample order</span>
+          <span class="btn-sub">No mic needed</span>
+        </button>
+      </div>
+
+      <textarea id="text-order" rows="2" maxlength="1000" placeholder="Or type your order here (text fallback, max 1,000 chars)..."></textarea>
+
+      <label class="toggle">
+        <input id="auto-cook-toggle" type="checkbox" checked />
+        <span><strong>Hands-off Auto-Cook</strong> (auto-build + auto-retry once on FAIL)</span>
+      </label>
+      <label class="toggle">
+        <input id="sabotage-toggle" type="checkbox" />
+        <span><strong>Test the Checker (Sabotage C3)</strong> — skip criterion 3 to see Auntie refuse it</span>
+      </label>
+
+      <p id="order-feedback" class="muted">Kitchen skeleton live. Voice intake activates in WO-2.</p>
+    </section>
+  </main>
+
+  <script>
+    const passcodeInput = document.getElementById("passcode-input");
+    const passcodeBtn = document.getElementById("passcode-btn");
+    const passcodeStatus = document.getElementById("passcode-status");
+
+    passcodeInput.value = localStorage.getItem("cook_oredi_passcode") || "";
+
+    async function checkPasscode() {
+      const code = passcodeInput.value.trim();
+      localStorage.setItem("cook_oredi_passcode", code);
+      passcodeStatus.textContent = "Checking…";
+      passcodeStatus.className = "status-pill";
+      try {
+        const res = await fetch("/api/passcode-check", {
+          method: "POST",
+          headers: { "X-Passcode": code },
+        });
+        if (res.ok) {
+          passcodeStatus.textContent = "Unlocked ✓";
+          passcodeStatus.className = "status-pill ok";
+        } else {
+          const data = await res.json().catch(() => ({}));
+          passcodeStatus.textContent = data.detail || "Who you? Need passcode.";
+          passcodeStatus.className = "status-pill err";
+        }
+      } catch {
+        passcodeStatus.textContent = "Network error — try again.";
+        passcodeStatus.className = "status-pill err";
+      }
+    }
+
+    passcodeBtn.addEventListener("click", checkPasscode);
+  </script>
+</body>
+</html>
