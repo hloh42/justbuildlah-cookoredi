@@ -123,6 +123,41 @@ def start_builder_run(
     }
 
 
+def continue_builder_run(
+    client: Any,
+    ticket_id: str,
+    environment_id: str,
+    previous_interaction_id: str,
+    feedback: str,
+    max_total_tokens: int = DEFAULT_MAX_TOTAL_TOKENS,
+) -> dict[str, Any]:
+    """Send Auntie's failing feedback back to the same sandbox for 1 bounded retry."""
+    prompt = (
+        f"Auntie's independent check FAILED on ticket {ticket_id}.\n"
+        f"Feedback to fix:\n{feedback}\n\n"
+        f"Fix the issue in `/workspace/repo`, keep all existing tests untouched, ensure `tests/test_ticket_{ticket_id}.py` "
+        f"covers all 3 criteria, run `pytest -q`, run `git add -N tests/test_ticket_{ticket_id}.py && git diff`, "
+        f"and reply with JSON only: "
+        '{"summary", "diff", "test_command", "test_exit_code", "test_output", "red_then_green"}.'
+    )
+    interaction = client.interactions.create(
+        agent=BUILDER_AGENT,
+        input=prompt,
+        background=True,
+        environment=environment_id,
+        previous_interaction_id=previous_interaction_id,
+        agent_config={
+            "type": "antigravity",
+            "max_total_tokens": max_total_tokens,
+        },
+    )
+    return {
+        "interaction_id": interaction.id,
+        "environment_id": getattr(interaction, "environment_id", None) or environment_id,
+        "status": interaction.status,
+    }
+
+
 def poll_builder_run(client: Any, interaction_id: str) -> dict[str, Any]:
     """Poll one interaction status (request-driven, non-blocking)."""
     it = client.interactions.get(interaction_id)

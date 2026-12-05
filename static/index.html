@@ -25,13 +25,7 @@
       line-height: 1.5;
       padding: 16px;
     }
-    .wrap {
-      max-width: 560px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    .wrap { max-width: 580px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     header { text-align: center; padding: 8px 0 4px; }
     h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
     .tagline { margin: 6px 0 0; color: var(--accent); font-weight: 600; font-size: 1rem; }
@@ -74,6 +68,7 @@
       width: 100%;
       touch-action: manipulation;
       user-select: none;
+      text-decoration: none;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary {
@@ -86,23 +81,17 @@
     .btn-primary.recording { background: var(--red); border-color: var(--red); color: #fff; }
     .btn-primary:active { background: var(--accent-dark); }
     .btn-green { background: var(--green); color: #091413; border-color: var(--green); }
+    .btn-red { background: rgba(255, 89, 94, 0.2); color: #ffd6d8; border-color: var(--red); }
     .btn-small { width: auto; min-height: 44px; padding: 8px 14px; font-size: 0.95rem; }
     .btn-sub { font-size: 0.8rem; font-weight: 500; opacity: 0.85; }
-    label.toggle {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.95rem;
-      color: var(--text);
-      cursor: pointer;
-    }
+    label.toggle { display: flex; align-items: center; gap: 10px; font-size: 0.93rem; color: var(--text); cursor: pointer; }
     label.toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
     .status-pill {
       display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       background: #232936;
       color: var(--muted);
     }
@@ -110,23 +99,43 @@
     .status-pill.err { background: rgba(255, 89, 94, 0.18); color: var(--red); }
     .status-pill.warn { background: rgba(255, 159, 28, 0.18); color: var(--accent); }
     .muted { color: var(--muted); font-size: 0.88rem; margin: 0; }
-    .error-box {
-      background: rgba(255, 89, 94, 0.14);
-      border: 1px solid var(--red);
-      color: #ffd6d8;
+    .banner {
       border-radius: 12px;
-      padding: 12px;
-      font-size: 0.95rem;
+      padding: 12px 14px;
+      font-weight: 600;
+      font-size: 0.98rem;
     }
-    .crit-list { display: flex; flex-direction: column; gap: 8px; }
+    .banner.ok { background: rgba(46, 196, 182, 0.15); border: 1px solid var(--green); color: #c7fff8; }
+    .banner.err { background: rgba(255, 89, 94, 0.15); border: 1px solid var(--red); color: #ffd6d8; }
+    .banner.warn { background: rgba(255, 159, 28, 0.14); border: 1px solid var(--accent); color: #ffe5be; }
+    .crit-list { display: flex; flex-direction: column; gap: 10px; }
     .crit-item {
       background: #101319;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .timeline { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
+    .bar-track { width: 100%; height: 10px; background: #232936; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .bar-fill.ok { background: var(--green); }
+    .bar-fill.err { background: var(--red); }
+    pre {
+      background: #0b0d11;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      color: #d6deeb;
+      margin: 0;
+      max-height: 260px;
+    }
+    details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+    .timeline { font-size: 0.84rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
     .timeline div { margin-bottom: 4px; }
     .hidden { display: none !important; }
   </style>
@@ -136,19 +145,36 @@
     <header>
       <h1>Cook Oredi? 🍳</h1>
       <p class="tagline">Shout your order. It only comes out when it's cooked oredi.</p>
-      <p class="sub">Voice note → 3 testable criteria → managed build → calibrated check → 1-tap PR</p>
+      <p class="sub">Hands-off factory: voice → build → independent pytest → calibrated check → 1-tap PR</p>
     </header>
+
+    <section class="card" aria-label="Recorded Demos">
+      <div class="row" style="justify-content: space-between;">
+        <h2>Recorded Runs (No Passcode Needed)</h2>
+        <span class="status-pill">recorded run</span>
+      </div>
+      <div class="row">
+        <button id="demo-pass-btn" class="btn btn-green" style="flex: 1;" type="button">
+          <span>View PASS Run ✅</span>
+          <span class="btn-sub">SG PayNow Bill Splitter</span>
+        </button>
+        <button id="demo-fail-btn" class="btn btn-red" style="flex: 1;" type="button">
+          <span>View FAIL Run ❌</span>
+          <span class="btn-sub">Auntie refuses Sabotage C3</span>
+        </button>
+      </div>
+    </section>
 
     <section class="card" aria-label="Passcode">
       <div class="row" style="justify-content: space-between;">
-        <h2>Kitchen Passcode</h2>
+        <h2>Kitchen Passcode (Live Orders)</h2>
         <span id="passcode-status" class="status-pill">Not checked</span>
       </div>
       <div class="row">
-        <input id="passcode-input" type="password" placeholder="Enter passcode (needed for live orders)" autocomplete="off" style="flex: 1;" />
+        <input id="passcode-input" type="password" placeholder="Enter passcode to cook live orders" autocomplete="off" style="flex: 1;" />
         <button id="passcode-btn" class="btn btn-small" type="button">Unlock</button>
       </div>
-      <p class="muted">Target repo: <code>hloh42/cook-oredi-demo-target</code> (SG Bill Splitter + PayNow QR + WhatsApp). Never record personal info.</p>
+      <p class="muted">Target repo: <code>hloh42/cook-oredi-demo-target</code>. Never record personal info.</p>
     </section>
 
     <section class="card" aria-label="Place Order">
@@ -171,56 +197,71 @@
       </div>
 
       <textarea id="text-order" rows="3" maxlength="1000" placeholder="Or type your order here (text fallback, max 1,000 chars)..."></textarea>
-      <button id="send-text-btn" class="btn" type="button">Send written order</button>
+      <button id="send-text-btn" class="btn" type="button">Send order straight to kitchen</button>
 
       <label class="toggle">
         <input id="auto-cook-toggle" type="checkbox" checked />
-        <span><strong>Hands-off Auto-Cook</strong> (auto-build + auto-retry once on FAIL)</span>
+        <span><strong>Hands-off Auto-Cook</strong> (no criteria pause; auto-retries once on FAIL)</span>
       </label>
       <label class="toggle">
         <input id="sabotage-toggle" type="checkbox" />
         <span><strong>Test the Checker (Sabotage C3)</strong> — skip criterion 3 to see Auntie refuse it</span>
       </label>
 
-      <div id="order-error" class="error-box hidden"></div>
-      <p id="order-feedback" class="muted">Ready. Hold to talk, upload audio, or tap "Try a sample order".</p>
+      <div id="order-error" class="banner err hidden"></div>
+      <p id="order-feedback" class="muted">Ready. Shout your order and walk away — Auntie only calls you when it's cooked oredi.</p>
     </section>
 
     <section id="ticket-card" class="card hidden" aria-label="Ticket Card">
       <div class="row" style="justify-content: space-between;">
         <div>
-          <h2 id="ticket-heading">Uncle repeat your order:</h2>
-          <p class="muted">Your 3 criteria</p>
+          <h2 id="ticket-heading">Cook oredi or not?</h2>
+          <p id="ticket-subheading" class="muted">Your 3 behavioral criteria</p>
         </div>
-        <span id="ticket-state" class="status-pill warn">planned</span>
+        <span id="ticket-state" class="status-pill warn">building</span>
       </div>
+
+      <div id="demo-badge" class="banner warn hidden">Recorded run — read-only preview (no live credits used).</div>
+      <div id="verdict-banner" class="banner hidden"></div>
 
       <h3 id="ticket-title" style="margin: 0; font-size: 1.05rem;"></h3>
       <p id="ticket-summary" class="muted"></p>
-      <p id="ticket-clarify" class="muted hidden" style="color: var(--accent);"></p>
 
       <div id="criteria-view" class="crit-list"></div>
 
-      <div id="criteria-edit" class="crit-list hidden">
-        <input id="edit-c1" type="text" />
-        <input id="edit-c2" type="text" />
-        <input id="edit-c3" type="text" />
-        <div class="row">
-          <button id="save-edit-btn" class="btn btn-green" style="flex:1;" type="button">Save criteria</button>
-          <button id="cancel-edit-btn" class="btn" style="flex:1;" type="button">Cancel</button>
-        </div>
+      <!-- Optional manual start when auto-cook is unchecked -->
+      <div id="planned-actions" class="row hidden">
+        <button id="approve-btn" class="btn btn-green" style="flex: 1;" type="button">
+          <span>Ok, cook!</span>
+          <span class="btn-sub">Send to kitchen</span>
+        </button>
       </div>
 
-      <div class="row">
-        <button id="change-order-btn" class="btn" style="flex: 1;" type="button">
-          <span>Change order</span>
-          <span class="btn-sub">Edit the ticket</span>
+      <!-- Final human gate when PASS -->
+      <div id="pass-actions" class="row hidden">
+        <button id="accept-btn" class="btn btn-green" style="flex: 1;" type="button">
+          <span>Tapau! 🥡</span>
+          <span class="btn-sub">Accept &amp; open GitHub PR</span>
         </button>
-        <button id="approve-btn" class="btn btn-green" style="flex: 1;" type="button" disabled>
-          <span>Ok, cook!</span>
-          <span class="btn-sub">Builder activates in WO-3</span>
+        <button id="reject-btn" class="btn btn-red" style="flex: 1;" type="button">
+          <span>Don't want liao</span>
+          <span class="btn-sub">Reject — repo untouched</span>
         </button>
       </div>
+
+      <!-- PR link & patch download -->
+      <div id="pr-actions" class="row hidden">
+        <a id="pr-link" class="btn btn-green hidden" style="flex: 1;" target="_blank" rel="noopener">Open GitHub PR ↗</a>
+        <a id="patch-link" class="btn" style="flex: 1;" target="_blank" rel="noopener">Download .patch</a>
+      </div>
+
+      <details id="evidence-details" class="hidden">
+        <summary>Inspect Independent Pytest &amp; Diff</summary>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+          <pre id="test-out-pre"></pre>
+          <pre id="diff-pre"></pre>
+        </div>
+      </details>
 
       <p id="ticket-metrics" class="muted"></p>
       <div id="ticket-timeline" class="timeline"></div>
@@ -229,7 +270,7 @@
 
   <script>
     const SAMPLE_ORDER =
-      "Add a split_and_paynow function to demo_lib.bill_splitter that splits a Singapore dinner bill with 10% service charge and 9% GST, generates a customized EMVCo PayNow QR payload ending with a CRC16 checksum for each person's exact SGD amount, and returns a wa.me WhatsApp link for each contact without losing a cent to rounding.";
+      "Split a Singapore group dinner bill with 10% service charge and 9% GST without losing a cent to rounding, generate a customized PayNow QR payload for each person's exact SGD amount, and return a ready-to-tap WhatsApp link for every contact.";
 
     const passcodeInput = document.getElementById("passcode-input");
     const passcodeBtn = document.getElementById("passcode-btn");
@@ -247,19 +288,30 @@
     const orderFeedback = document.getElementById("order-feedback");
 
     const ticketCard = document.getElementById("ticket-card");
+    const ticketHeading = document.getElementById("ticket-heading");
+    const ticketSubheading = document.getElementById("ticket-subheading");
     const ticketState = document.getElementById("ticket-state");
+    const demoBadge = document.getElementById("demo-badge");
+    const verdictBanner = document.getElementById("verdict-banner");
     const ticketTitle = document.getElementById("ticket-title");
     const ticketSummary = document.getElementById("ticket-summary");
-    const ticketClarify = document.getElementById("ticket-clarify");
     const criteriaView = document.getElementById("criteria-view");
-    const criteriaEdit = document.getElementById("criteria-edit");
-    const changeOrderBtn = document.getElementById("change-order-btn");
-    const saveEditBtn = document.getElementById("save-edit-btn");
-    const cancelEditBtn = document.getElementById("cancel-edit-btn");
+    const plannedActions = document.getElementById("planned-actions");
+    const approveBtn = document.getElementById("approve-btn");
+    const passActions = document.getElementById("pass-actions");
+    const acceptBtn = document.getElementById("accept-btn");
+    const rejectBtn = document.getElementById("reject-btn");
+    const prActions = document.getElementById("pr-actions");
+    const prLink = document.getElementById("pr-link");
+    const patchLink = document.getElementById("patch-link");
+    const evidenceDetails = document.getElementById("evidence-details");
+    const testOutPre = document.getElementById("test-out-pre");
+    const diffPre = document.getElementById("diff-pre");
     const ticketMetrics = document.getElementById("ticket-metrics");
     const ticketTimeline = document.getElementById("ticket-timeline");
 
     let currentTicket = null;
+    let pollTimer = null;
     let mediaRecorder = null;
     let audioChunks = [];
 
@@ -279,6 +331,148 @@
         orderError.classList.remove("hidden");
         orderError.textContent = msg;
       }
+    }
+
+    function stopPolling() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    }
+
+    function fmtElapsed(sec) {
+      if (!sec && sec !== 0) return "";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function renderTicket(t) {
+      currentTicket = t;
+      ticketCard.classList.remove("hidden");
+      ticketState.textContent = t.state;
+      ticketState.className = "status-pill " + (
+        ["passed", "completed", "waiting_for_pr_merge"].includes(t.state) ? "ok" :
+        ["failed", "rejected"].includes(t.state) ? "err" : "warn"
+      );
+
+      demoBadge.classList.toggle("hidden", !t.recorded_demo);
+      ticketTitle.textContent = `#${t.id} — ${t.title}`;
+      ticketSummary.textContent = t.summary;
+
+      verdictBanner.className = "banner hidden";
+      if (t.state === "building" || t.state === "checking") {
+        ticketHeading.textContent = `Cooking… 🔥 ${fmtElapsed(t.elapsed_s || 0)}`;
+        ticketSubheading.textContent = `Attempt ${t.attempt || 1} · usually 1–3 min · polling automatically`;
+        verdictBanner.className = "banner warn";
+        verdictBanner.textContent = t.state === "checking"
+          ? "Auntie tasting… running independent pytest & calibrated check."
+          : "Cooking in remote sandbox… walk away, we'll show the verdict when ready.";
+      } else if (t.state === "passed") {
+        ticketHeading.textContent = "Cook oredi! Confirm plus chop ✅";
+        ticketSubheading.textContent = "Independent pytest passed & all criteria ≥ 80%";
+        verdictBanner.className = "banner ok";
+        verdictBanner.textContent = "Cook oredi! Confirm plus chop ✅ Tap 'Tapau! 🥡' to open the PR.";
+      } else if (t.state === "failed") {
+        ticketHeading.textContent = "Cook oredi or not?";
+        ticketSubheading.textContent = "Never left the kitchen; nothing applied";
+        verdictBanner.className = "banner err";
+        verdictBanner.textContent = t.failure_reason || "Alamak, not cooked yet. Nothing applied.";
+      } else if (t.state === "waiting_for_pr_merge") {
+        ticketHeading.textContent = "Tapau'd! Waiting for PR merge 🥡";
+        ticketSubheading.textContent = "Merge the PR on GitHub to mark this order completed";
+        verdictBanner.className = "banner ok";
+        verdictBanner.textContent = `GitHub PR #${t.pr_number} is open — polling for merge…`;
+      } else if (t.state === "completed") {
+        ticketHeading.textContent = "Order Completed! 🎉";
+        ticketSubheading.textContent = "Delivered & verified";
+        verdictBanner.className = "banner ok";
+        verdictBanner.textContent = t.pr_url ? `PR #${t.pr_number} merged!` : "Verified .patch ready to download.";
+      } else if (t.state === "rejected") {
+        ticketHeading.textContent = "Don't want liao";
+        ticketSubheading.textContent = "Rejected by owner; repo untouched";
+        verdictBanner.className = "banner err";
+        verdictBanner.textContent = "Order rejected — nothing applied.";
+      } else {
+        ticketHeading.textContent = "Uncle repeat your order:";
+        ticketSubheading.textContent = "Your 3 behavioral criteria";
+      }
+
+      // Criteria + probability bars
+      criteriaView.innerHTML = "";
+      const scoreMap = {};
+      (t.scores || []).forEach((s) => { scoreMap[s.index] = s; });
+      (t.criteria || []).forEach((c, idx) => {
+        const i = idx + 1;
+        const s = scoreMap[i];
+        const div = document.createElement("div");
+        div.className = "crit-item";
+        let barHtml = "";
+        if (s) {
+          const pct = Math.round(s.prob * 100);
+          const cls = s.passed ? "ok" : "err";
+          const lbl = s.passed ? `Oredi · ${pct}%` : `Not yet · ${pct}%`;
+          barHtml = `
+            <div class="row" style="justify-content:space-between; font-size:0.85rem;">
+              <strong style="color:${s.passed ? "var(--green)" : "var(--red)"}">${lbl}</strong>
+              <span class="muted">threshold 80%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+          `;
+        }
+        div.innerHTML = `<div><strong>${i}.</strong> ${c}</div>${barHtml}`;
+        criteriaView.appendChild(div);
+      });
+
+      plannedActions.classList.toggle("hidden", t.recorded_demo || t.state !== "planned");
+      passActions.classList.toggle("hidden", t.recorded_demo || t.state !== "passed");
+
+      const showPrOrPatch = Boolean(t.pr_url || (t.diff && ["passed", "waiting_for_pr_merge", "completed"].includes(t.state)));
+      prActions.classList.toggle("hidden", !showPrOrPatch);
+      if (t.pr_url) {
+        prLink.href = t.pr_url;
+        prLink.classList.remove("hidden");
+      } else {
+        prLink.classList.add("hidden");
+      }
+      if (t.diff) {
+        patchLink.href = `/api/tickets/${t.id}/patch`;
+        patchLink.classList.remove("hidden");
+      } else {
+        patchLink.classList.add("hidden");
+      }
+
+      if (t.test_output || t.diff) {
+        evidenceDetails.classList.remove("hidden");
+        testOutPre.textContent = `Independent pytest (exit ${t.test_exit_code}):\n${t.test_output || ""}`;
+        diffPre.textContent = t.diff || "(no diff)";
+      } else {
+        evidenceDetails.classList.add("hidden");
+      }
+
+      ticketMetrics.textContent = `Tokens: ${(t.tokens_used || 0).toLocaleString()}` +
+        (t.elapsed_s ? ` · Elapsed: ${fmtElapsed(t.elapsed_s)}` : "") +
+        (t.attempt ? ` · Attempt: ${t.attempt}` : "");
+
+      ticketTimeline.innerHTML = (t.timeline || [])
+        .map((ev) => `<div>[${ev.at}] <strong>${ev.state}</strong>: ${ev.message}${ev.tokens ? ` (${ev.tokens.toLocaleString()} tok)` : ""}</div>`)
+        .join("");
+
+      if (!t.recorded_demo && ["building", "checking", "waiting_for_pr_merge"].includes(t.state)) {
+        startPolling(t.id);
+      } else {
+        stopPolling();
+      }
+    }
+
+    function startPolling(tid) {
+      stopPolling();
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/tickets/${tid}`);
+          if (res.ok) {
+            const data = await res.json();
+            renderTicket(data);
+          }
+        } catch {}
+      }, 3000);
     }
 
     async function checkPasscode() {
@@ -304,35 +498,10 @@
       }
     }
 
-    function renderTicket(t) {
-      currentTicket = t;
-      ticketCard.classList.remove("hidden");
-      ticketState.textContent = t.state;
-      ticketState.className = "status-pill " + (t.state === "passed" || t.state === "completed" ? "ok" : t.state === "failed" ? "err" : "warn");
-      ticketTitle.textContent = `#${t.id} — ${t.title}`;
-      ticketSummary.textContent = t.summary;
-      if (t.needs_clarification) {
-        ticketClarify.textContent = `Clarification: ${t.needs_clarification}`;
-        ticketClarify.classList.remove("hidden");
-      } else {
-        ticketClarify.classList.add("hidden");
-      }
-      criteriaView.innerHTML = "";
-      t.criteria.forEach((c, idx) => {
-        const div = document.createElement("div");
-        div.className = "crit-item";
-        div.textContent = `${idx + 1}. ${c}`;
-        criteriaView.appendChild(div);
-      });
-      ticketMetrics.textContent = `Tokens so far: ${t.tokens_used || 0}` + (t.elapsed_s ? ` · Elapsed: ${t.elapsed_s}s` : "");
-      ticketTimeline.innerHTML = (t.timeline || [])
-        .map((ev) => `<div>[${ev.at}] <strong>${ev.state}</strong>: ${ev.message}${ev.tokens ? ` (${ev.tokens} tok)` : ""}</div>`)
-        .join("");
-    }
-
     async function submitOrder({ audioBlob = null, filename = "order.webm", text = null }) {
       showError("");
-      orderFeedback.textContent = "Uncle listening & writing 3 testable criteria…";
+      stopPolling();
+      orderFeedback.textContent = "Sending order to kitchen…";
       const fd = new FormData();
       if (audioBlob) fd.append("audio", audioBlob, filename);
       if (text) fd.append("text", text);
@@ -351,14 +520,36 @@
           orderFeedback.textContent = "Order not accepted.";
           return;
         }
-        orderFeedback.textContent = "Ticket ready! Check Uncle's 3 criteria below.";
+        orderFeedback.textContent = data.state === "building"
+          ? "Order in the kitchen! Cooking hands-off…"
+          : "Ticket ready below.";
         renderTicket(data);
       } catch {
         showError("Network error sending order — please retry.");
       }
     }
 
-    // Hold-to-talk MediaRecorder
+    async function postAction(path) {
+      if (!currentTicket) return;
+      showError("");
+      const res = await fetch(`/api/tickets/${currentTicket.id}/${path}`, {
+        method: "POST",
+        headers: { "X-Passcode": getPasscode() },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showError(data.detail || `Action failed (${res.status}).`);
+        return;
+      }
+      renderTicket(data);
+    }
+
+    async function loadDemo(demoId) {
+      stopPolling();
+      const res = await fetch(`/api/tickets/${demoId}`);
+      if (res.ok) renderTicket(await res.json());
+    }
+
     async function startRecording() {
       showError("");
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -389,9 +580,7 @@
     }
 
     function stopRecording() {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-      }
+      if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
       recordBtn.classList.remove("recording");
       recordLabel.textContent = "Order lah 🎙";
       recordSub.textContent = "Hold to talk";
@@ -400,61 +589,23 @@
     recordBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); startRecording(); });
     recordBtn.addEventListener("pointerup", stopRecording);
     recordBtn.addEventListener("pointercancel", stopRecording);
-
     audioUpload.addEventListener("change", () => {
-      const file = audioUpload.files && audioUpload.files[0];
-      if (file) submitOrder({ audioBlob: file, filename: file.name });
+      const f = audioUpload.files && audioUpload.files[0];
+      if (f) submitOrder({ audioBlob: f, filename: f.name });
       audioUpload.value = "";
     });
-
-    sampleBtn.addEventListener("click", () => {
-      textOrder.value = SAMPLE_ORDER;
-      submitOrder({ text: SAMPLE_ORDER });
-    });
-
+    sampleBtn.addEventListener("click", () => { textOrder.value = SAMPLE_ORDER; submitOrder({ text: SAMPLE_ORDER }); });
     sendTextBtn.addEventListener("click", () => {
       const val = textOrder.value.trim();
       if (!val) { showError("Type an order first, or tap 'Try a sample order'."); return; }
       submitOrder({ text: val });
     });
-
-    changeOrderBtn.addEventListener("click", () => {
-      if (!currentTicket) return;
-      document.getElementById("edit-c1").value = currentTicket.criteria[0] || "";
-      document.getElementById("edit-c2").value = currentTicket.criteria[1] || "";
-      document.getElementById("edit-c3").value = currentTicket.criteria[2] || "";
-      criteriaView.classList.add("hidden");
-      criteriaEdit.classList.remove("hidden");
-    });
-
-    cancelEditBtn.addEventListener("click", () => {
-      criteriaEdit.classList.add("hidden");
-      criteriaView.classList.remove("hidden");
-    });
-
-    saveEditBtn.addEventListener("click", async () => {
-      if (!currentTicket) return;
-      const updated = [
-        document.getElementById("edit-c1").value.trim(),
-        document.getElementById("edit-c2").value.trim(),
-        document.getElementById("edit-c3").value.trim(),
-      ];
-      const res = await fetch(`/api/tickets/${currentTicket.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", "X-Passcode": getPasscode() },
-        body: JSON.stringify({ criteria: updated }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showError(data.detail || "Could not update criteria.");
-        return;
-      }
-      criteriaEdit.classList.add("hidden");
-      criteriaView.classList.remove("hidden");
-      renderTicket(data);
-    });
-
+    approveBtn.addEventListener("click", () => postAction("run"));
+    acceptBtn.addEventListener("click", () => postAction("accept"));
+    rejectBtn.addEventListener("click", () => postAction("reject"));
     passcodeBtn.addEventListener("click", checkPasscode);
+    document.getElementById("demo-pass-btn").addEventListener("click", () => loadDemo("demo-pass"));
+    document.getElementById("demo-fail-btn").addEventListener("click", () => loadDemo("demo-fail"));
   </script>
 </body>
 </html>

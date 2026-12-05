@@ -1,4 +1,4 @@
-"""Cook Oredi? — FastAPI entrypoint."""
+"""Cook Oredi? — FastAPI entrypoint (hands-off voice-to-verified-PR software factory)."""
 from __future__ import annotations
 
 import asyncio
@@ -8,11 +8,13 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.builder import make_genai_client
+from app.demos import get_recorded_demos
+from app.harness import accept_ticket, advance_ticket, reject_ticket, start_cooking
 from app.intake import intake
 from app.models import Ticket, TicketState, TimelineEvent
 from app.store import get_ticket, save_ticket
@@ -23,7 +25,7 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 MAX_AUDIO_BYTES = 5 * 1024 * 1024
 MAX_TEXT_CHARS = 1000
 
-app = FastAPI(title="Cook Oredi?", version="0.2.0")
+app = FastAPI(title="Cook Oredi?", version="0.4.0")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
@@ -55,6 +57,12 @@ def index() -> FileResponse:
 @app.post("/api/passcode-check")
 def passcode_check(_: None = Depends(require_passcode)) -> dict[str, bool]:
     return {"ok": True}
+
+
+@app.get("/api/demos", response_model=list[Ticket])
+def list_recorded_demos() -> list[Ticket]:
+    """Read-only recorded runs accessible without passcode."""
+    return get_recorded_demos()
 
 
 @app.post("/api/tickets", response_model=Ticket)
@@ -102,14 +110,34 @@ async def create_ticket(
         ) from exc
 
     save_ticket(ticket)
+
+    if auto_cook:
+        ticket, err_code, err_msg = await asyncio.to_thread(start_cooking, ticket, client)
+        if err_code:
+            raise HTTPException(status_code=err_code, detail=err_msg)
+
     return ticket
 
 
 @app.get("/api/tickets/{ticket_id}", response_model=Ticket)
-def fetch_ticket(ticket_id: str) -> Ticket:
+async def fetch_ticket(ticket_id: str) -> Ticket:
+    for demo in get_recorded_demos():
+        if demo.id == ticket_id:
+            return demo
+
     ticket = get_ticket(ticket_id)
     if ticket is None:
         raise HTTPException(status_code=404, detail="Order not found.")
+
+    if ticket.state in (TicketState.building, TicketState.waiting_for_pr_merge):
+        try:
+            client = get_genai_client()
+            ticket = await asyncio.to_thread(advance_ticket, ticket, client)
+        except Exception as exc:
+            ticket.timeline.append(
+                TimelineEvent(state=ticket.state.value, message=f"Poll notice: {type(exc).__name__}")
+            )
+            save_ticket(ticket)
     return ticket
 
 
@@ -133,3 +161,56 @@ def update_ticket_criteria(
     )
     save_ticket(ticket)
     return ticket
+
+
+@app.post("/api/tickets/{ticket_id}/run", response_model=Ticket)
+async def run_ticket(ticket_id: str, _: None = Depends(require_passcode)) -> Ticket:
+    ticket = get_ticket(ticket_id)
+    if ticket is None:
+        raise HTTPException(status_code=404, detail="Order not found.")
+    client = get_genai_client()
+    ticket, err_code, err_msg = await asyncio.to_thread(start_cooking, ticket, client)
+    if err_code:
+        raise HTTPException(status_code=err_code, detail=err_msg)
+    return ticket
+
+
+@app.post("/api/tickets/{ticket_id}/accept", response_model=Ticket)
+async def accept_order(ticket_id: str, _: None = Depends(require_passcode)) -> Ticket:
+    ticket = get_ticket(ticket_id)
+    if ticket is None:
+        raise HTTPException(status_code=404, detail="Order not found.")
+    client = get_genai_client()
+    ticket, err_code, err_msg = await asyncio.to_thread(accept_ticket, ticket, client)
+    if err_code:
+        raise HTTPException(status_code=err_code, detail=err_msg)
+    return ticket
+
+
+@app.post("/api/tickets/{ticket_id}/reject", response_model=Ticket)
+async def reject_order(ticket_id: str, _: None = Depends(require_passcode)) -> Ticket:
+    ticket = get_ticket(ticket_id)
+    if ticket is None:
+        raise HTTPException(status_code=404, detail="Order not found.")
+    client = get_genai_client()
+    ticket, err_code, err_msg = await asyncio.to_thread(reject_ticket, ticket, client)
+    if err_code:
+        raise HTTPException(status_code=err_code, detail=err_msg)
+    return ticket
+
+
+@app.get("/api/tickets/{ticket_id}/patch")
+def download_patch(ticket_id: str) -> PlainTextResponse:
+    for demo in get_recorded_demos():
+        if demo.id == ticket_id and demo.diff:
+            return PlainTextResponse(
+                demo.diff,
+                headers={"Content-Disposition": f'attachment; filename="ticket-{ticket_id}.patch"'},
+            )
+    ticket = get_ticket(ticket_id)
+    if ticket is None or not ticket.diff:
+        raise HTTPException(status_code=404, detail="No patch available for this order.")
+    return PlainTextResponse(
+        ticket.diff,
+        headers={"Content-Disposition": f'attachment; filename="ticket-{ticket_id}.patch"'},
+    )

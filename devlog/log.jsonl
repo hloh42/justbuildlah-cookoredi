@@ -16,3 +16,6 @@
 {"t": "2026-12-05T13:11:37+08:00", "kind": "metric", "text": "WO-2 gemini-4-hydrogen intake: 25.47s, 2580 tokens, 3 concrete criteria referencing calculate_sg_total/crc16_ccitt/build_whatsapp_link"}
 {"t": "2026-12-05T13:11:37+08:00", "kind": "commit", "text": "WO-2: voice/audio/text intake with gemini-4-hydrogen and live ticket card", "sha": "6754ff3", "files": 11, "plus": 899, "minus": 57}
 {"t": "2026-12-05T13:29:36+08:00", "kind": "win", "text": "WO-2: voice/audio/text intake verified on staging"}
+{"t": "2026-12-05T13:29:36+08:00", "kind": "commit", "text": "WO-2: verified on staging", "sha": "201702b", "files": 3, "plus": 42, "minus": 0}
+{"t": "2026-12-05T13:40:47+08:00", "kind": "decision", "text": "WO-3+4 hands-off factory: plain-English behavioral criteria + auto-cook + independent git-apply/pytest + gemini-decision-1 + 1 same-sandbox auto-retry + Tapau PR/patch"}
+{"t": "2026-12-05T13:40:47+08:00", "kind": "metric", "text": "WO-3+4 gemini-decision-1 smoke: 1.88s, PASS probs [93%, 89%, 94%], Sabotage C3 [92%, 82%, 1%]"}

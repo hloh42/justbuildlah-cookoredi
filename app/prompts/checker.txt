@@ -1,0 +1,1 @@
+Given the acceptance criterion, the code diff, and the real test output below, is this criterion fully met by the change? Answer yes only if the diff clearly implements the behavior AND a test exercises it AND all tests passed.

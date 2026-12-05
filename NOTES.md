@@ -48,3 +48,11 @@ Verified against Gemini Docs MCP (`file-input-methods.md`, `file-search.md`, `in
 - **Inline audio shape:** `{"type": "audio", "data": base64_str, "mime_type": mime}` inside `input=[...]` alongside `{"type": "text", "text": ...}`.
 - **Structured output parameter:** `response_format={"type": "text", "mime_type": "application/json", "schema": TicketDraft.model_json_schema()}` on `client.interactions.create`.
 - **Repo context enrichment:** `app/intake.py` fetches live `demo_lib/bill_splitter.py` and `demo_lib/text.py` from `hloh42/cook-oredi-demo-target` (5-min RAM cache, fallback if offline) so `gemini-4-hydrogen` writes criteria referencing real functions (`calculate_sg_total`, `crc16_ccitt`, `build_whatsapp_link`).
+
+## WO-3 + WO-4: Independent Checker (`gemini-decision-1`) & Hands-Off Factory
+Verified against Gemini Docs MCP (`python-sdk/.../noulanswer.py.md`) and real `gemini-decision-1` smoke test on 2026-12-05:
+- `client.decisions.create(model="gemini-decision-1", input=..., questions={...})` returns `answers["c1"].noul` in `[0.01, 0.99]` and `answers["c1"].confidence`.
+- **Real smoke results (1.88s for both checks, 0 output tokens):**
+  - Passing SG PayNow Bill Splitter diff: `passed=True`, probs `[0.9287, 0.8924, 0.9412]` (all ≥ 0.80).
+  - Sabotage C3 diff (WhatsApp links omitted): `passed=False`, `"Alamak, not cooked yet. Criterion 3 only 1%."`, probs `[0.9169, 0.8204, 0.01]`.
+- `app/prompts/ticket_writer.txt` updated to generate plain-English behavioral criteria (no internal function names) and `POST /api/tickets` defaults to `auto_cook=true` (hands-off factory with max 1 same-sandbox auto-retry).
