@@ -25,3 +25,5 @@
 {"t": "2026-12-05T14:39:57+08:00", "kind": "decision", "text": "Stripped UI down to ultra-minimal 4-block Eval Card (flat rows, thin 4px bars, zero nested boxes)"}
 {"t": "2026-12-05T14:39:57+08:00", "kind": "commit", "text": "WO-3+4: ultra-minimal mobile Eval Card and Order UI", "sha": "64323d3", "files": 2, "plus": 197, "minus": 338}
 {"t": "2026-12-05T14:46:51+08:00", "kind": "decision", "text": "Dark Factory Policy (app/policy.py): Product Owner sets North Star focus, Must-Follow rules, Pass Bar, Auto-Retries, and Target Repo once -> governs all 3 agents loop after loop autonomously"}
+{"t": "2026-12-05T14:46:51+08:00", "kind": "commit", "text": "WO-4: Dark Factory Policy (Factory Rules tab) governing all 3 agents autonomously", "sha": "ec4de56", "files": 9, "plus": 313, "minus": 21}
+{"t": "2026-12-05T14:53:25+08:00", "kind": "decision", "text": "Applied design-taste-frontend: zero emojis (crisp SVGs), #f9fafb alabaster gallery palette, asymmetric 1.3fr/0.7fr Eval + Dark Factory Rules layout, spring-bezier motion"}

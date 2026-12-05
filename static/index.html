@@ -3,317 +3,543 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cook Oredi? 🍳</title>
+  <title>Cook Oredi? — Dark Software Factory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0d12;
-      --card: #131720;
-      --border: #232938;
-      --text: #f3f5f8;
-      --muted: #8a95a8;
-      --accent: #ff9f1c;
-      --green: #2ec4b6;
-      --red: #ff595e;
+      --bg: #f9fafb;
+      --surface: #ffffff;
+      --subtle: #f3f4f6;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --ink: #0f172a;
+      --muted: #64748b;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --pass: #059669;
+      --pass-soft: #ecfdf5;
+      --fail: #dc2626;
+      --fail-soft: #fef2f2;
+      --shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.06);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100svh;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
-      padding: 18px 16px 32px;
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
 
-    /* Minimal Header */
-    .topbar { display: flex; align-items: center; justify-content: space-between; }
-    h1 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
-    .icon-btn {
-      background: transparent;
-      border: 1px solid var(--border);
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Asymmetric Editorial Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .brand-tag {
+      font-size: 0.78rem;
+      font-weight: 500;
       color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .lock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 7px 14px;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.2s var(--spring), border-color 0.2s ease;
     }
-    .icon-btn.ok { color: var(--green); border-color: rgba(46, 196, 182, 0.4); }
-    .icon-btn.err { color: var(--red); border-color: rgba(255, 89, 94, 0.4); }
+    .lock-btn:hover { border-color: var(--ink); }
+    .lock-btn.ok { color: var(--pass); border-color: rgba(5, 150, 105, 0.35); background: var(--pass-soft); }
+    .lock-btn.err { color: var(--fail); border-color: rgba(220, 38, 38, 0.35); background: var(--fail-soft); }
 
-    .drawer { display: flex; gap: 8px; }
-    input[type="password"], textarea {
-      width: 100%;
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-      font-family: inherit;
+    /* Passcode Drawer */
+    .drawer {
+      display: flex;
+      gap: 10px;
+      max-width: 420px;
+      margin-left: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: var(--shadow);
     }
 
-    /* Clean Nav Row */
-    .nav { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .tabs { display: flex; gap: 16px; }
-    .tab {
-      background: none;
-      border: none;
-      padding: 4px 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
+    /* Main Asymmetric Bento Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
     }
-    .tab.active { color: var(--text); border-bottom-color: var(--accent); }
-    .demo-switch { display: flex; gap: 6px; }
-    .pill {
-      background: transparent;
+    @media (min-width: 860px) {
+      .layout {
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 32px;
+      }
+    }
+
+    /* Primary Gallery Surface */
+    .panel {
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    @media (max-width: 600px) {
+      .panel { padding: 20px; border-radius: 22px; gap: 20px; }
+    }
+
+    .panel-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--muted);
+    }
+
+    /* Segmented Controls */
+    .seg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      padding: 4px;
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
+      gap: 2px;
     }
-    .pill.active { color: var(--text); border-color: var(--text); }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s var(--spring), color 0.2s ease;
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
 
-    /* Eval View — Airy, Zero Nested Boxes */
-    .section { display: flex; flex-direction: column; gap: 16px; }
-    .verdict-row { display: flex; flex-direction: column; gap: 4px; }
-    .verdict-main { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
-    .verdict-main.ok { color: var(--green); }
-    .verdict-main.err { color: var(--red); }
-    .verdict-main.warn { color: var(--accent); }
-    .meta { color: var(--muted); font-size: 0.82rem; }
-    .order-title { font-size: 1rem; font-weight: 600; color: var(--text); }
+    /* Verdict Block */
+    .verdict-head { display: flex; flex-direction: column; gap: 6px; }
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .status-line.ok { color: var(--pass); }
+    .status-line.err { color: var(--fail); }
+    .status-line.warn { color: var(--accent); }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .meta-line {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .order-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
 
-    /* Flat Criterion Rows */
-    .crit-list { display: flex; flex-direction: column; gap: 14px; padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-    .crit { display: flex; flex-direction: column; gap: 6px; }
-    .crit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-    .crit-label { font-size: 0.9rem; color: #dbe1ec; }
-    .crit-pct { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .crit-pct.ok { color: var(--green); }
-    .crit-pct.err { color: var(--red); }
-    .bar { width: 100%; height: 4px; background: #1f2533; border-radius: 999px; overflow: hidden; }
-    .bar > div { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
-    .bar .ok { background: var(--green); }
-    .bar .err { background: var(--red); }
+    /* Flat Calibrated Criteria Rows (Zero Nested Cards) */
+    .crit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .crit { display: flex; flex-direction: column; gap: 8px; }
+    .crit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .crit-text { font-size: 0.92rem; color: #1e293b; }
+    .crit-num { color: var(--muted); font-weight: 600; margin-right: 6px; }
+    .crit-pct {
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .crit-pct.ok { color: var(--pass); }
+    .crit-pct.err { color: var(--fail); }
+    .track {
+      width: 100%;
+      height: 5px;
+      background: var(--subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s var(--spring);
+    }
+    .fill.ok { background: var(--pass); }
+    .fill.err { background: var(--fail); }
 
-    /* Buttons */
-    .row { display: flex; gap: 10px; align-items: center; }
+    /* Buttons & Inputs */
+    .btn-row { display: flex; gap: 10px; align-items: center; }
     .btn {
       flex: 1;
       display: inline-flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 8px;
       min-height: 46px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 0.92rem;
-      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       user-select: none;
       touch-action: manipulation;
+      transition: transform 0.18s var(--spring), background 0.18s ease, border-color 0.18s ease;
     }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #111;
-      min-height: 84px;
-      font-size: 1.2rem;
-      border-radius: 16px;
+    .btn:active { transform: scale(0.985); }
+    .btn:hover { border-color: var(--ink); }
+    .btn-ink { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn-ink:hover { background: #1e293b; }
+    .btn-pass { background: var(--pass); border-color: var(--pass); color: #fff; }
+    .btn-pass:hover { background: #047857; }
+    .btn-voice {
+      width: 100%;
+      min-height: 82px;
+      border-radius: 20px;
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 1.05rem;
     }
-    .btn-primary.recording { background: var(--red); border-color: var(--red); color: #fff; }
-    .btn-green { background: var(--green); border-color: var(--green); color: #071413; }
-    .btn-ghost { background: transparent; color: var(--muted); }
-    .btn-sub { font-size: 0.76rem; font-weight: 500; opacity: 0.8; }
+    .btn-voice.recording { background: var(--fail); border-color: var(--fail); }
+    .btn-sub { font-size: 0.76rem; font-weight: 400; opacity: 0.72; }
 
-    label.toggle { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--muted); cursor: pointer; }
-    label.toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
+    input[type="password"], input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--ink); background: var(--surface); }
+    input[type="range"] { width: 100%; accent-color: var(--ink); }
 
-    details summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-head { display: flex; justify-content: space-between; align-items: center; }
+    .field label { font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    label.check input { width: 15px; height: 15px; accent-color: var(--ink); }
+
+    details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    details summary::-webkit-details-marker { display: none; }
     pre {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
       overflow-x: auto;
-      font-size: 0.76rem;
-      color: #cdd6e5;
-      margin: 8px 0 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      margin: 10px 0 0;
       max-height: 220px;
     }
-    .timeline { margin-top: 8px; font-size: 0.78rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
-    .err-line { color: var(--red); font-size: 0.86rem; font-weight: 600; }
+    .timeline {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .err-msg { font-size: 0.83rem; font-weight: 600; color: var(--fail); }
+    .ok-msg { font-size: 0.83rem; font-weight: 600; color: var(--pass); }
     .hidden { display: none !important; }
+    svg { flex-shrink: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 <body>
-  <main class="wrap">
+  <div class="shell">
+    <!-- Asymmetric Masthead -->
     <header class="topbar">
-      <h1>Cook Oredi? 🍳</h1>
-      <button id="passcode-toggle" class="icon-btn" type="button">🔒 Passcode</button>
+      <div class="brand">
+        <h1>Cook Oredi?</h1>
+        <span class="brand-tag">Dark Software Factory · Calibrated Verification</span>
+      </div>
+      <div class="top-actions">
+        <button id="passcode-toggle" class="lock-btn" type="button" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="passcode-label">Passcode</span>
+        </button>
+      </div>
     </header>
 
     <div id="passcode-drawer" class="drawer hidden">
-      <input id="passcode-input" type="password" placeholder="Passcode" autocomplete="off" />
-      <button id="passcode-btn" class="btn btn-green" style="flex:0 0 auto; min-height:40px;" type="button">Unlock</button>
+      <input id="passcode-input" type="password" placeholder="Kitchen passcode" autocomplete="off" />
+      <button id="passcode-btn" class="btn btn-ink" style="flex:0 0 auto; min-height:40px; padding:0 16px;" type="button">Unlock</button>
     </div>
 
-    <nav class="nav">
-      <div class="tabs">
-        <button id="tab-eval" class="tab active" type="button">Eval</button>
-        <button id="tab-order" class="tab" type="button">Order</button>
-        <button id="tab-rules" class="tab" type="button">Factory Rules</button>
-      </div>
-      <div class="demo-switch">
-        <button id="chip-live" class="pill hidden" type="button">Live</button>
-        <button id="chip-pass" class="pill active" type="button">PASS</button>
-        <button id="chip-fail" class="pill" type="button">FAIL</button>
-      </div>
-    </nav>
-
-    <!-- EVAL VIEW -->
-    <section id="view-eval" class="section" aria-label="Eval Card">
-      <div class="verdict-row">
-        <div id="verdict-main" class="verdict-main ok">✅ Cook oredi!</div>
-        <div id="meta-line" class="meta"></div>
-      </div>
-
-      <div id="ticket-title" class="order-title"></div>
-
-      <div id="criteria-view" class="crit-list"></div>
-
-      <div id="planned-actions" class="row hidden">
-        <button id="approve-btn" class="btn btn-green" type="button">Ok, cook!</button>
-      </div>
-
-      <div id="pass-actions" class="row hidden">
-        <button id="accept-btn" class="btn btn-green" type="button">Tapau! 🥡</button>
-        <button id="reject-btn" class="btn btn-ghost" type="button">Don't want liao</button>
-      </div>
-
-      <div id="pr-actions" class="row hidden">
-        <a id="pr-link" class="btn btn-green hidden" target="_blank" rel="noopener">Open PR ↗</a>
-        <a id="patch-link" class="btn btn-ghost" target="_blank" rel="noopener">Download .patch</a>
-      </div>
-
-      <details id="evidence-details" class="hidden">
-        <summary>Tech log (pytest · diff · timeline)</summary>
-        <pre id="test-out-pre"></pre>
-        <pre id="diff-pre"></pre>
-        <div id="ticket-timeline" class="timeline"></div>
-      </details>
-    </section>
-
-    <!-- FACTORY RULES VIEW (Dark Factory Policy) -->
-    <section id="view-rules" class="section hidden" aria-label="Factory Rules">
-      <div class="meta">Set once — governs every autonomous agent loop without owner intervention.</div>
-      <div class="crit">
-        <div class="crit-label">Product Focus (North Star)</div>
-        <textarea id="policy-focus" rows="2" maxlength="600"></textarea>
-      </div>
-      <div class="crit">
-        <div class="crit-label">Must-Follow Rules</div>
-        <textarea id="policy-rules" rows="2" maxlength="600"></textarea>
-      </div>
-      <div class="row">
-        <div class="crit" style="flex:1;">
-          <div class="crit-head">
-            <span class="crit-label">Pass Bar</span>
-            <span id="policy-bar-val" class="crit-pct ok">80%</span>
+    <!-- Main Asymmetric Workspace: Left = 5-Second Eval Card, Right = Order & Factory Rules -->
+    <main class="layout">
+      <!-- LEFT: EVAL SURFACE -->
+      <section class="panel" aria-label="Eval Card" aria-live="polite">
+        <div class="seg-row">
+          <span class="panel-label">Independent Eval</span>
+          <div class="seg" role="tablist" aria-label="Switch run">
+            <button id="chip-live" class="hidden" type="button">Live</button>
+            <button id="chip-pass" class="active" type="button">Recorded PASS</button>
+            <button id="chip-fail" type="button">Recorded FAIL</button>
           </div>
-          <input id="policy-bar" type="range" min="50" max="95" step="5" value="80" />
         </div>
-        <div class="crit" style="flex:0 0 120px;">
-          <div class="crit-label">Auto-Retries</div>
-          <input id="policy-retries" type="number" min="0" max="3" value="1" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;" />
+
+        <div class="verdict-head">
+          <div id="verdict-main" class="status-line ok">
+            <span class="dot"></span>
+            <span id="verdict-text">Cook oredi — ready to ship</span>
+          </div>
+          <div id="meta-line" class="meta-line"></div>
         </div>
-      </div>
-      <div class="crit">
-        <div class="crit-label">Target Repo URL</div>
-        <input id="policy-repo" type="text" style="width:100%;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:0.88rem;" />
-      </div>
-      <button id="save-policy-btn" class="btn btn-green" type="button">Save Factory Rules</button>
-      <div id="policy-status" class="meta"></div>
-    </section>
 
-    <!-- ORDER VIEW -->
-    <section id="view-order" class="section hidden" aria-label="Place Order">
-      <button id="record-btn" class="btn btn-primary" type="button">
-        <span id="record-label">Order lah 🎙</span>
-        <span id="record-sub" class="btn-sub">Hold to talk</span>
-      </button>
+        <div id="ticket-title" class="order-title"></div>
 
-      <div class="row">
-        <label class="btn btn-ghost" for="audio-upload">
-          <span>Upload audio</span>
-          <input id="audio-upload" type="file" accept="audio/*" hidden />
-        </label>
-        <button id="sample-btn" class="btn btn-ghost" type="button">Sample order</button>
-      </div>
+        <div id="criteria-view" class="crit-list"></div>
 
-      <div id="order-error" class="err-line hidden"></div>
-      <div id="order-feedback" class="meta"></div>
-
-      <details>
-        <summary>More (type order · Sabotage C3)</summary>
-        <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
-          <textarea id="text-order" rows="3" maxlength="1000" placeholder="Type order…"></textarea>
-          <button id="send-text-btn" class="btn" type="button">Send</button>
-          <label class="toggle">
-            <input id="auto-cook-toggle" type="checkbox" checked />
-            <span>Auto-cook (hands-off, 1 retry on FAIL)</span>
-          </label>
-          <label class="toggle">
-            <input id="sabotage-toggle" type="checkbox" />
-            <span>Sabotage C3 (demo checker refusal)</span>
-          </label>
+        <div id="planned-actions" class="btn-row hidden">
+          <button id="approve-btn" class="btn btn-ink" type="button">Ok, cook!</button>
         </div>
-      </details>
-    </section>
-  </main>
+
+        <div id="pass-actions" class="btn-row hidden">
+          <button id="accept-btn" class="btn btn-pass" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Tapau! (Open PR)</span>
+          </button>
+          <button id="reject-btn" class="btn" type="button">Don't want liao</button>
+        </div>
+
+        <div id="pr-actions" class="btn-row hidden">
+          <a id="pr-link" class="btn btn-pass hidden" target="_blank" rel="noopener">Open GitHub PR</a>
+          <a id="patch-link" class="btn" target="_blank" rel="noopener">Download .patch</a>
+        </div>
+
+        <details id="evidence-details" class="hidden">
+          <summary>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <span>Tech log (pytest, diff, timeline)</span>
+          </summary>
+          <pre id="test-out-pre"></pre>
+          <pre id="diff-pre"></pre>
+          <div id="ticket-timeline" class="timeline"></div>
+        </details>
+      </section>
+
+      <!-- RIGHT: DARK FACTORY CONTROL SURFACE (Order + Factory Rules) -->
+      <aside class="panel" aria-label="Factory Controls">
+        <div class="seg-row">
+          <span class="panel-label">Dark Factory</span>
+          <div class="seg" role="tablist" aria-label="Control mode">
+            <button id="tab-rules" class="active" type="button">Factory Rules</button>
+            <button id="tab-order" type="button">New Order</button>
+          </div>
+        </div>
+
+        <!-- FACTORY RULES (Default on right so Product Owner sees & shapes autonomy immediately) -->
+        <div id="view-rules" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="meta-line">Set once — governs every autonomous build, check, and retry loop without owner intervention.</div>
+
+          <div class="field">
+            <label for="policy-focus">Product Focus (North Star)</label>
+            <textarea id="policy-focus" rows="3" maxlength="600"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="policy-rules">Must-Follow Rules</label>
+            <textarea id="policy-rules" rows="3" maxlength="600"></textarea>
+          </div>
+
+          <div class="btn-row" style="align-items:flex-end;">
+            <div class="field" style="flex:1;">
+              <div class="field-head">
+                <label for="policy-bar">Pass Bar</label>
+                <span id="policy-bar-val" class="crit-pct ok">80%</span>
+              </div>
+              <input id="policy-bar" type="range" min="50" max="95" step="5" value="80" />
+            </div>
+            <div class="field" style="flex:0 0 96px;">
+              <label for="policy-retries">Auto-Retries</label>
+              <input id="policy-retries" type="number" min="0" max="3" value="1" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="policy-repo">Target Repo URL</label>
+            <input id="policy-repo" type="text" />
+          </div>
+
+          <button id="save-policy-btn" class="btn btn-ink" type="button">Save Factory Rules</button>
+          <div id="policy-status" class="meta-line"></div>
+        </div>
+
+        <!-- NEW ORDER -->
+        <div id="view-order" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+          <button id="record-btn" class="btn btn-voice" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <span id="record-label">Order lah</span>
+            <span id="record-sub" class="btn-sub">Hold to talk</span>
+          </button>
+
+          <div class="btn-row">
+            <label class="btn" for="audio-upload">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Upload</span>
+              <input id="audio-upload" type="file" accept="audio/*" hidden />
+            </label>
+            <button id="sample-btn" class="btn" type="button">Sample order</button>
+          </div>
+
+          <div id="order-error" class="err-msg hidden"></div>
+          <div id="order-feedback" class="meta-line"></div>
+
+          <details>
+            <summary>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              <span>Write order or test refusal</span>
+            </summary>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+              <textarea id="text-order" rows="3" maxlength="1000" placeholder="Describe the outcome you want…"></textarea>
+              <button id="send-text-btn" class="btn btn-ink" type="button">Dispatch to Factory</button>
+              <label class="check">
+                <input id="auto-cook-toggle" type="checkbox" checked />
+                <span>Hands-off auto-cook (uses Factory Rules)</span>
+              </label>
+              <label class="check">
+                <input id="sabotage-toggle" type="checkbox" />
+                <span>Sabotage Criterion 3 (demo checker refusal)</span>
+              </label>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </main>
+  </div>
 
   <script>
     const SAMPLE_ORDER =
       "Split a Singapore group dinner bill with 10% service charge and 9% GST without losing a cent to rounding, generate a customized PayNow QR payload for each person's exact SGD amount, and return a ready-to-tap WhatsApp link for every contact.";
 
     const passcodeToggle = document.getElementById("passcode-toggle");
+    const passcodeLabel = document.getElementById("passcode-label");
     const passcodeDrawer = document.getElementById("passcode-drawer");
     const passcodeInput = document.getElementById("passcode-input");
     const passcodeBtn = document.getElementById("passcode-btn");
 
-    const tabEval = document.getElementById("tab-eval");
-    const tabOrder = document.getElementById("tab-order");
     const tabRules = document.getElementById("tab-rules");
-    const viewEval = document.getElementById("view-eval");
-    const viewOrder = document.getElementById("view-order");
+    const tabOrder = document.getElementById("tab-order");
     const viewRules = document.getElementById("view-rules");
-    const policyFocus = document.getElementById("policy-focus");
-    const policyRules = document.getElementById("policy-rules");
-    const policyBar = document.getElementById("policy-bar");
-    const policyBarVal = document.getElementById("policy-bar-val");
-    const policyRetries = document.getElementById("policy-retries");
-    const policyRepo = document.getElementById("policy-repo");
-    const savePolicyBtn = document.getElementById("save-policy-btn");
-    const policyStatus = document.getElementById("policy-status");
+    const viewOrder = document.getElementById("view-order");
 
     const chipLive = document.getElementById("chip-live");
     const chipPass = document.getElementById("chip-pass");
     const chipFail = document.getElementById("chip-fail");
 
     const verdictMain = document.getElementById("verdict-main");
+    const verdictText = document.getElementById("verdict-text");
     const metaLine = document.getElementById("meta-line");
     const ticketTitle = document.getElementById("ticket-title");
     const criteriaView = document.getElementById("criteria-view");
@@ -329,6 +555,15 @@
     const testOutPre = document.getElementById("test-out-pre");
     const diffPre = document.getElementById("diff-pre");
     const ticketTimeline = document.getElementById("ticket-timeline");
+
+    const policyFocus = document.getElementById("policy-focus");
+    const policyRules = document.getElementById("policy-rules");
+    const policyBar = document.getElementById("policy-bar");
+    const policyBarVal = document.getElementById("policy-bar-val");
+    const policyRetries = document.getElementById("policy-retries");
+    const policyRepo = document.getElementById("policy-repo");
+    const savePolicyBtn = document.getElementById("save-policy-btn");
+    const policyStatus = document.getElementById("policy-status");
 
     const recordBtn = document.getElementById("record-btn");
     const recordLabel = document.getElementById("record-label");
@@ -349,51 +584,14 @@
     let audioChunks = [];
 
     passcodeInput.value = localStorage.getItem("cook_oredi_passcode") || "";
-    if (passcodeInput.value) passcodeToggle.textContent = "🔑 Saved";
+    if (passcodeInput.value) passcodeLabel.textContent = "Saved";
 
-    function switchTab(which) {
-      tabEval.classList.toggle("active", which === "eval");
-      tabOrder.classList.toggle("active", which === "order");
-      tabRules.classList.toggle("active", which === "rules");
-      viewEval.classList.toggle("hidden", which !== "eval");
-      viewOrder.classList.toggle("hidden", which !== "order");
-      viewRules.classList.toggle("hidden", which !== "rules");
-      if (which === "rules") loadPolicy();
-    }
-
-    async function loadPolicy() {
-      const res = await fetch("/api/policy").catch(() => null);
-      if (!res || !res.ok) return;
-      const p = await res.json();
-      policyFocus.value = p.product_focus || "";
-      policyRules.value = p.rules || "";
-      const pct = Math.round((p.pass_threshold || 0.8) * 100);
-      policyBar.value = pct;
-      policyBarVal.textContent = `${pct}%`;
-      policyRetries.value = p.max_retries ?? 1;
-      policyRepo.value = p.repo_url || "";
-    }
-
-    async function savePolicy() {
-      policyStatus.textContent = "Saving…";
-      const res = await fetch("/api/policy", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "X-Passcode": getPasscode() },
-        body: JSON.stringify({
-          product_focus: policyFocus.value.trim(),
-          rules: policyRules.value.trim(),
-          pass_threshold: Number(policyBar.value) / 100,
-          max_retries: Number(policyRetries.value),
-          repo_url: policyRepo.value.trim(),
-        }),
-      });
-      if (res.ok) {
-        policyStatus.textContent = "Saved — all future agent loops now follow these rules.";
-      } else {
-        const d = await res.json().catch(() => ({}));
-        policyStatus.textContent = d.detail || "Enter passcode to save rules.";
-        if (res.status === 401) passcodeDrawer.classList.remove("hidden");
-      }
+    function switchRightTab(which) {
+      const isRules = which === "rules";
+      tabRules.classList.toggle("active", isRules);
+      tabOrder.classList.toggle("active", !isRules);
+      viewRules.classList.toggle("hidden", !isRules);
+      viewOrder.classList.toggle("hidden", isRules);
     }
 
     function setActiveChip(which) {
@@ -422,6 +620,44 @@
       return `${Math.floor(sec / 60)}:${Math.floor(sec % 60).toString().padStart(2, "0")}`;
     }
 
+    async function loadPolicy() {
+      const res = await fetch("/api/policy").catch(() => null);
+      if (!res || !res.ok) return;
+      const p = await res.json();
+      policyFocus.value = p.product_focus || "";
+      policyRules.value = p.rules || "";
+      const pct = Math.round((p.pass_threshold || 0.8) * 100);
+      policyBar.value = pct;
+      policyBarVal.textContent = `${pct}%`;
+      policyRetries.value = p.max_retries ?? 1;
+      policyRepo.value = p.repo_url || "";
+    }
+
+    async function savePolicy() {
+      policyStatus.className = "meta-line";
+      policyStatus.textContent = "Saving…";
+      const res = await fetch("/api/policy", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-Passcode": getPasscode() },
+        body: JSON.stringify({
+          product_focus: policyFocus.value.trim(),
+          rules: policyRules.value.trim(),
+          pass_threshold: Number(policyBar.value) / 100,
+          max_retries: Number(policyRetries.value),
+          repo_url: policyRepo.value.trim(),
+        }),
+      });
+      if (res.ok) {
+        policyStatus.className = "ok-msg";
+        policyStatus.textContent = "Saved — all future agent loops now follow these rules.";
+      } else {
+        const d = await res.json().catch(() => ({}));
+        policyStatus.className = "err-msg";
+        policyStatus.textContent = d.detail || "Unlock with passcode to save.";
+        if (res.status === 401) passcodeDrawer.classList.remove("hidden");
+      }
+    }
+
     function renderTicket(t) {
       currentTicket = t;
       if (!t.recorded_demo) {
@@ -433,31 +669,33 @@
       }
 
       if (t.state === "building" || t.state === "checking") {
-        verdictMain.className = "verdict-main warn";
-        verdictMain.textContent = t.state === "checking" ? "⏳ Auntie checking…" : `🔥 Cooking… ${fmtTime(t.elapsed_s || 0)}`;
+        verdictMain.className = "status-line warn";
+        verdictText.textContent = t.state === "checking"
+          ? "Auntie checking…"
+          : `Cooking… ${fmtTime(t.elapsed_s || 0)}`;
       } else if (t.state === "passed") {
-        verdictMain.className = "verdict-main ok";
-        verdictMain.textContent = "✅ Cook oredi!";
+        verdictMain.className = "status-line ok";
+        verdictText.textContent = "Cook oredi — ready to ship";
       } else if (t.state === "failed") {
-        verdictMain.className = "verdict-main err";
-        verdictMain.textContent = `❌ ${t.failure_reason || "Not cooked yet"}`;
+        verdictMain.className = "status-line err";
+        verdictText.textContent = t.failure_reason || "Held back — not cooked yet";
       } else if (t.state === "waiting_for_pr_merge") {
-        verdictMain.className = "verdict-main ok";
-        verdictMain.textContent = `🥡 PR #${t.pr_number} open`;
+        verdictMain.className = "status-line ok";
+        verdictText.textContent = `PR #${t.pr_number} open — awaiting merge`;
       } else if (t.state === "completed") {
-        verdictMain.className = "verdict-main ok";
-        verdictMain.textContent = "🎉 Completed";
+        verdictMain.className = "status-line ok";
+        verdictText.textContent = "Completed";
       } else if (t.state === "rejected") {
-        verdictMain.className = "verdict-main err";
-        verdictMain.textContent = "Rejected";
+        verdictMain.className = "status-line err";
+        verdictText.textContent = "Rejected — repo untouched";
       } else {
-        verdictMain.className = "verdict-main warn";
-        verdictMain.textContent = "Ready to cook";
+        verdictMain.className = "status-line warn";
+        verdictText.textContent = "Queued";
       }
 
       const meta = [];
-      if (t.recorded_demo) meta.push("recorded example");
-      if (t.attempt && t.attempt > 1) meta.push(`self-healed on attempt ${t.attempt}`);
+      if (t.recorded_demo) meta.push("Recorded example");
+      if (t.attempt && t.attempt > 1) meta.push(`Self-healed on attempt ${t.attempt}`);
       if (t.elapsed_s) meta.push(fmtTime(t.elapsed_s));
       metaLine.textContent = meta.join(" · ");
 
@@ -474,14 +712,14 @@
           const pct = Math.round(s.prob * 100);
           const cls = s.passed ? "ok" : "err";
           row.innerHTML = `
-            <div class="crit-head">
-              <div class="crit-label">${idx + 1}. ${c}</div>
+            <div class="crit-top">
+              <div class="crit-text"><span class="crit-num">0${idx + 1}</span>${c}</div>
               <div class="crit-pct ${cls}">${pct}%</div>
             </div>
-            <div class="bar"><div class="${cls}" style="width:${pct}%"></div></div>
+            <div class="track"><div class="fill ${cls}" style="width:${pct}%"></div></div>
           `;
         } else {
-          row.innerHTML = `<div class="crit-label">${idx + 1}. ${c}</div>`;
+          row.innerHTML = `<div class="crit-text"><span class="crit-num">0${idx + 1}</span>${c}</div>`;
         }
         criteriaView.appendChild(row);
       });
@@ -501,7 +739,7 @@
         testOutPre.textContent = t.test_output ? `pytest (exit ${t.test_exit_code}):\n${t.test_output}` : "";
         diffPre.textContent = t.diff || "";
         ticketTimeline.innerHTML = (t.timeline || [])
-          .map((ev) => `<div>[${ev.at}] <strong>${ev.state}</strong> · ${ev.message}</div>`)
+          .map((ev) => `<div>[${ev.at}] <strong>${ev.state}</strong> — ${ev.message}</div>`)
           .join("");
       } else {
         evidenceDetails.classList.add("hidden");
@@ -530,19 +768,19 @@
         headers: { "X-Passcode": getPasscode() },
       }).catch(() => null);
       if (res && res.ok) {
-        passcodeToggle.textContent = "🔓 Unlocked";
-        passcodeToggle.className = "icon-btn ok";
+        passcodeLabel.textContent = "Unlocked";
+        passcodeToggle.className = "lock-btn ok";
         passcodeDrawer.classList.add("hidden");
       } else {
-        passcodeToggle.textContent = "🔒 Wrong";
-        passcodeToggle.className = "icon-btn err";
+        passcodeLabel.textContent = "Wrong code";
+        passcodeToggle.className = "lock-btn err";
       }
     }
 
     async function submitOrder({ audioBlob = null, filename = "order.webm", text = null }) {
       showError("");
       stopPolling();
-      orderFeedback.textContent = "Sending…";
+      orderFeedback.textContent = "Dispatching to factory…";
       const fd = new FormData();
       if (audioBlob) fd.append("audio", audioBlob, filename);
       if (text) fd.append("text", text);
@@ -562,9 +800,8 @@
           orderFeedback.textContent = "";
           return;
         }
-        orderFeedback.textContent = "";
+        orderFeedback.textContent = "Running in kitchen.";
         renderTicket(data);
-        switchTab("eval");
       } catch {
         showError("Network error — retry.");
       }
@@ -588,7 +825,7 @@
     async function loadDemo(demoId) {
       stopPolling();
       const res = await fetch(`/api/tickets/${demoId}`);
-      if (res.ok) { renderTicket(await res.json()); switchTab("eval"); }
+      if (res.ok) renderTicket(await res.json());
     }
 
     async function startRecording() {
@@ -612,8 +849,8 @@
         };
         mediaRecorder.start();
         recordBtn.classList.add("recording");
-        recordLabel.textContent = "Listening… 🎙";
-        recordSub.textContent = "Release to send";
+        recordLabel.textContent = "Listening…";
+        recordSub.textContent = "Release to dispatch";
       } catch {
         showError("Mic denied — use Upload or Sample.");
       }
@@ -622,20 +859,22 @@
     function stopRecording() {
       if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
       recordBtn.classList.remove("recording");
-      recordLabel.textContent = "Order lah 🎙";
+      recordLabel.textContent = "Order lah";
       recordSub.textContent = "Hold to talk";
     }
 
-    passcodeToggle.addEventListener("click", () => passcodeDrawer.classList.toggle("hidden"));
+    passcodeToggle.addEventListener("click", () => {
+      const open = passcodeDrawer.classList.toggle("hidden");
+      passcodeToggle.setAttribute("aria-expanded", String(!open));
+    });
     passcodeBtn.addEventListener("click", checkPasscode);
-    tabEval.addEventListener("click", () => switchTab("eval"));
-    tabOrder.addEventListener("click", () => switchTab("order"));
-    tabRules.addEventListener("click", () => switchTab("rules"));
-    policyBar.addEventListener("input", () => { policyBarVal.textContent = `${policyBar.value}%`; });
-    savePolicyBtn.addEventListener("click", savePolicy);
+    tabRules.addEventListener("click", () => switchRightTab("rules"));
+    tabOrder.addEventListener("click", () => switchRightTab("order"));
     chipLive.addEventListener("click", () => { if (liveTicket) renderTicket(liveTicket); });
     chipPass.addEventListener("click", () => loadDemo("demo-pass"));
     chipFail.addEventListener("click", () => loadDemo("demo-fail"));
+    policyBar.addEventListener("input", () => { policyBarVal.textContent = `${policyBar.value}%`; });
+    savePolicyBtn.addEventListener("click", savePolicy);
 
     recordBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); startRecording(); });
     recordBtn.addEventListener("pointerup", stopRecording);
@@ -648,7 +887,7 @@
     sampleBtn.addEventListener("click", () => submitOrder({ text: SAMPLE_ORDER }));
     sendTextBtn.addEventListener("click", () => {
       const val = textOrder.value.trim();
-      if (!val) { showError("Type an order first."); return; }
+      if (!val) { showError("Describe an outcome first."); return; }
       submitOrder({ text: val });
     });
     approveBtn.addEventListener("click", () => postAction("run"));
@@ -656,6 +895,7 @@
     rejectBtn.addEventListener("click", () => postAction("reject"));
 
     loadDemo("demo-pass");
+    loadPolicy();
   </script>
 </body>
 </html>
