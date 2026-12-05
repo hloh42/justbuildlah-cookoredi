@@ -42,3 +42,9 @@ Verified against Gemini Docs MCP (`gemini-api-guides/antigravity-agent.md`, `gem
 
 ## WO-1: Cloud Run Gotcha
 - **Google Frontend (GFE) intercepts `/healthz`** on `*.run.app` and returns a Google 404 before reaching the container. Added `GET /health` alongside `GET /healthz` in `main.py` so Cloud Run health checks use `/health`.
+
+## WO-2: Voice/Audio Intake & Structured Output (`gemini-4-hydrogen`)
+Verified against Gemini Docs MCP (`file-input-methods.md`, `file-search.md`, `interactions-breaking-changes-may-2026.md`) on 2026-12-05:
+- **Inline audio shape:** `{"type": "audio", "data": base64_str, "mime_type": mime}` inside `input=[...]` alongside `{"type": "text", "text": ...}`.
+- **Structured output parameter:** `response_format={"type": "text", "mime_type": "application/json", "schema": TicketDraft.model_json_schema()}` on `client.interactions.create`.
+- **Repo context enrichment:** `app/intake.py` fetches live `demo_lib/bill_splitter.py` and `demo_lib/text.py` from `hloh42/cook-oredi-demo-target` (5-min RAM cache, fallback if offline) so `gemini-4-hydrogen` writes criteria referencing real functions (`calculate_sg_total`, `crc16_ccitt`, `build_whatsapp_link`).

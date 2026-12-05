@@ -11,3 +11,6 @@
 {"t": "2026-12-05T12:40:59+08:00", "kind": "fix", "text": "Added /health route alongside /healthz in main.py"}
 {"t": "2026-12-05T12:40:59+08:00", "kind": "commit", "text": "WO-1: add /health alongside /healthz for Cloud Run GFE", "sha": "ad8db0e", "files": 5, "plus": 14, "minus": 1}
 {"t": "2026-12-05T13:07:31+08:00", "kind": "win", "text": "WO-1: skeleton verified on cook-oredi-staging and promoted to cook-oredi prod"}
+{"t": "2026-12-05T13:07:31+08:00", "kind": "commit", "text": "WO-1: verified on staging and promoted to prod", "sha": "8165177", "files": 4, "plus": 48, "minus": 1}
+{"t": "2026-12-05T13:11:37+08:00", "kind": "decision", "text": "WO-2 intake: inject live demo_lib source into gemini-4-hydrogen + response_format JSON schema so criteria cite real functions"}
+{"t": "2026-12-05T13:11:37+08:00", "kind": "metric", "text": "WO-2 gemini-4-hydrogen intake: 25.47s, 2580 tokens, 3 concrete criteria referencing calculate_sg_total/crc16_ccitt/build_whatsapp_link"}

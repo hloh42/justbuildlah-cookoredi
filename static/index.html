@@ -32,26 +32,10 @@
       flex-direction: column;
       gap: 16px;
     }
-    header {
-      text-align: center;
-      padding: 8px 0 4px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 2rem;
-      letter-spacing: -0.02em;
-    }
-    .tagline {
-      margin: 6px 0 0;
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 1rem;
-    }
-    .sub {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
+    header { text-align: center; padding: 8px 0 4px; }
+    h1 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
+    .tagline { margin: 6px 0 0; color: var(--accent); font-weight: 600; font-size: 1rem; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -61,17 +45,9 @@
       flex-direction: column;
       gap: 12px;
     }
-    .card h2 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
-    .row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    input[type="password"], textarea {
+    .card h2 { margin: 0; font-size: 1.15rem; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    input[type="password"], input[type="text"], textarea {
       width: 100%;
       background: #101319;
       color: var(--text);
@@ -97,7 +73,9 @@
       cursor: pointer;
       width: 100%;
       touch-action: manipulation;
+      user-select: none;
     }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary {
       background: var(--accent);
       color: #111;
@@ -105,18 +83,11 @@
       min-height: 68px;
       font-size: 1.15rem;
     }
+    .btn-primary.recording { background: var(--red); border-color: var(--red); color: #fff; }
     .btn-primary:active { background: var(--accent-dark); }
-    .btn-small {
-      width: auto;
-      min-height: 44px;
-      padding: 8px 14px;
-      font-size: 0.95rem;
-    }
-    .btn-sub {
-      font-size: 0.8rem;
-      font-weight: 500;
-      opacity: 0.85;
-    }
+    .btn-green { background: var(--green); color: #091413; border-color: var(--green); }
+    .btn-small { width: auto; min-height: 44px; padding: 8px 14px; font-size: 0.95rem; }
+    .btn-sub { font-size: 0.8rem; font-weight: 500; opacity: 0.85; }
     label.toggle {
       display: flex;
       align-items: center;
@@ -125,11 +96,7 @@
       color: var(--text);
       cursor: pointer;
     }
-    label.toggle input {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--accent);
-    }
+    label.toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
     .status-pill {
       display: inline-block;
       padding: 4px 10px;
@@ -141,7 +108,27 @@
     }
     .status-pill.ok { background: rgba(46, 196, 182, 0.18); color: var(--green); }
     .status-pill.err { background: rgba(255, 89, 94, 0.18); color: var(--red); }
-    .muted { color: var(--muted); font-size: 0.88rem; }
+    .status-pill.warn { background: rgba(255, 159, 28, 0.18); color: var(--accent); }
+    .muted { color: var(--muted); font-size: 0.88rem; margin: 0; }
+    .error-box {
+      background: rgba(255, 89, 94, 0.14);
+      border: 1px solid var(--red);
+      color: #ffd6d8;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+    .crit-list { display: flex; flex-direction: column; gap: 8px; }
+    .crit-item {
+      background: #101319;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    .timeline { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
+    .timeline div { margin-bottom: 4px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -161,14 +148,14 @@
         <input id="passcode-input" type="password" placeholder="Enter passcode (needed for live orders)" autocomplete="off" style="flex: 1;" />
         <button id="passcode-btn" class="btn btn-small" type="button">Unlock</button>
       </div>
-      <p class="muted">No passcode? Read-only recorded runs will open without one. Never record personal info.</p>
+      <p class="muted">Target repo: <code>hloh42/cook-oredi-demo-target</code> (SG Bill Splitter + PayNow QR + WhatsApp). Never record personal info.</p>
     </section>
 
     <section class="card" aria-label="Place Order">
       <h2>Place Your Order</h2>
       <button id="record-btn" class="btn btn-primary" type="button">
-        <span>Order lah 🎙</span>
-        <span class="btn-sub">Hold to talk</span>
+        <span id="record-label">Order lah 🎙</span>
+        <span id="record-sub" class="btn-sub">Hold to talk</span>
       </button>
 
       <div class="row">
@@ -179,11 +166,12 @@
         </label>
         <button id="sample-btn" class="btn" style="flex: 1;" type="button">
           <span>Try a sample order</span>
-          <span class="btn-sub">No mic needed</span>
+          <span class="btn-sub">SG PayNow Bill Splitter</span>
         </button>
       </div>
 
-      <textarea id="text-order" rows="2" maxlength="1000" placeholder="Or type your order here (text fallback, max 1,000 chars)..."></textarea>
+      <textarea id="text-order" rows="3" maxlength="1000" placeholder="Or type your order here (text fallback, max 1,000 chars)..."></textarea>
+      <button id="send-text-btn" class="btn" type="button">Send written order</button>
 
       <label class="toggle">
         <input id="auto-cook-toggle" type="checkbox" checked />
@@ -194,20 +182,107 @@
         <span><strong>Test the Checker (Sabotage C3)</strong> — skip criterion 3 to see Auntie refuse it</span>
       </label>
 
-      <p id="order-feedback" class="muted">Kitchen skeleton live. Voice intake activates in WO-2.</p>
+      <div id="order-error" class="error-box hidden"></div>
+      <p id="order-feedback" class="muted">Ready. Hold to talk, upload audio, or tap "Try a sample order".</p>
+    </section>
+
+    <section id="ticket-card" class="card hidden" aria-label="Ticket Card">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <h2 id="ticket-heading">Uncle repeat your order:</h2>
+          <p class="muted">Your 3 criteria</p>
+        </div>
+        <span id="ticket-state" class="status-pill warn">planned</span>
+      </div>
+
+      <h3 id="ticket-title" style="margin: 0; font-size: 1.05rem;"></h3>
+      <p id="ticket-summary" class="muted"></p>
+      <p id="ticket-clarify" class="muted hidden" style="color: var(--accent);"></p>
+
+      <div id="criteria-view" class="crit-list"></div>
+
+      <div id="criteria-edit" class="crit-list hidden">
+        <input id="edit-c1" type="text" />
+        <input id="edit-c2" type="text" />
+        <input id="edit-c3" type="text" />
+        <div class="row">
+          <button id="save-edit-btn" class="btn btn-green" style="flex:1;" type="button">Save criteria</button>
+          <button id="cancel-edit-btn" class="btn" style="flex:1;" type="button">Cancel</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="change-order-btn" class="btn" style="flex: 1;" type="button">
+          <span>Change order</span>
+          <span class="btn-sub">Edit the ticket</span>
+        </button>
+        <button id="approve-btn" class="btn btn-green" style="flex: 1;" type="button" disabled>
+          <span>Ok, cook!</span>
+          <span class="btn-sub">Builder activates in WO-3</span>
+        </button>
+      </div>
+
+      <p id="ticket-metrics" class="muted"></p>
+      <div id="ticket-timeline" class="timeline"></div>
     </section>
   </main>
 
   <script>
+    const SAMPLE_ORDER =
+      "Add a split_and_paynow function to demo_lib.bill_splitter that splits a Singapore dinner bill with 10% service charge and 9% GST, generates a customized EMVCo PayNow QR payload ending with a CRC16 checksum for each person's exact SGD amount, and returns a wa.me WhatsApp link for each contact without losing a cent to rounding.";
+
     const passcodeInput = document.getElementById("passcode-input");
     const passcodeBtn = document.getElementById("passcode-btn");
     const passcodeStatus = document.getElementById("passcode-status");
+    const recordBtn = document.getElementById("record-btn");
+    const recordLabel = document.getElementById("record-label");
+    const recordSub = document.getElementById("record-sub");
+    const audioUpload = document.getElementById("audio-upload");
+    const sampleBtn = document.getElementById("sample-btn");
+    const textOrder = document.getElementById("text-order");
+    const sendTextBtn = document.getElementById("send-text-btn");
+    const autoCookToggle = document.getElementById("auto-cook-toggle");
+    const sabotageToggle = document.getElementById("sabotage-toggle");
+    const orderError = document.getElementById("order-error");
+    const orderFeedback = document.getElementById("order-feedback");
+
+    const ticketCard = document.getElementById("ticket-card");
+    const ticketState = document.getElementById("ticket-state");
+    const ticketTitle = document.getElementById("ticket-title");
+    const ticketSummary = document.getElementById("ticket-summary");
+    const ticketClarify = document.getElementById("ticket-clarify");
+    const criteriaView = document.getElementById("criteria-view");
+    const criteriaEdit = document.getElementById("criteria-edit");
+    const changeOrderBtn = document.getElementById("change-order-btn");
+    const saveEditBtn = document.getElementById("save-edit-btn");
+    const cancelEditBtn = document.getElementById("cancel-edit-btn");
+    const ticketMetrics = document.getElementById("ticket-metrics");
+    const ticketTimeline = document.getElementById("ticket-timeline");
+
+    let currentTicket = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
 
     passcodeInput.value = localStorage.getItem("cook_oredi_passcode") || "";
 
-    async function checkPasscode() {
+    function getPasscode() {
       const code = passcodeInput.value.trim();
       localStorage.setItem("cook_oredi_passcode", code);
+      return code;
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        orderError.classList.add("hidden");
+        orderError.textContent = "";
+      } else {
+        orderError.classList.remove("hidden");
+        orderError.textContent = msg;
+      }
+    }
+
+    async function checkPasscode() {
+      const code = getPasscode();
       passcodeStatus.textContent = "Checking…";
       passcodeStatus.className = "status-pill";
       try {
@@ -228,6 +303,156 @@
         passcodeStatus.className = "status-pill err";
       }
     }
+
+    function renderTicket(t) {
+      currentTicket = t;
+      ticketCard.classList.remove("hidden");
+      ticketState.textContent = t.state;
+      ticketState.className = "status-pill " + (t.state === "passed" || t.state === "completed" ? "ok" : t.state === "failed" ? "err" : "warn");
+      ticketTitle.textContent = `#${t.id} — ${t.title}`;
+      ticketSummary.textContent = t.summary;
+      if (t.needs_clarification) {
+        ticketClarify.textContent = `Clarification: ${t.needs_clarification}`;
+        ticketClarify.classList.remove("hidden");
+      } else {
+        ticketClarify.classList.add("hidden");
+      }
+      criteriaView.innerHTML = "";
+      t.criteria.forEach((c, idx) => {
+        const div = document.createElement("div");
+        div.className = "crit-item";
+        div.textContent = `${idx + 1}. ${c}`;
+        criteriaView.appendChild(div);
+      });
+      ticketMetrics.textContent = `Tokens so far: ${t.tokens_used || 0}` + (t.elapsed_s ? ` · Elapsed: ${t.elapsed_s}s` : "");
+      ticketTimeline.innerHTML = (t.timeline || [])
+        .map((ev) => `<div>[${ev.at}] <strong>${ev.state}</strong>: ${ev.message}${ev.tokens ? ` (${ev.tokens} tok)` : ""}</div>`)
+        .join("");
+    }
+
+    async function submitOrder({ audioBlob = null, filename = "order.webm", text = null }) {
+      showError("");
+      orderFeedback.textContent = "Uncle listening & writing 3 testable criteria…";
+      const fd = new FormData();
+      if (audioBlob) fd.append("audio", audioBlob, filename);
+      if (text) fd.append("text", text);
+      fd.append("auto_cook", autoCookToggle.checked ? "true" : "false");
+      fd.append("sabotage_c3", sabotageToggle.checked ? "true" : "false");
+
+      try {
+        const res = await fetch("/api/tickets", {
+          method: "POST",
+          headers: { "X-Passcode": getPasscode() },
+          body: fd,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showError(data.detail || `Error (${res.status}) — please try again.`);
+          orderFeedback.textContent = "Order not accepted.";
+          return;
+        }
+        orderFeedback.textContent = "Ticket ready! Check Uncle's 3 criteria below.";
+        renderTicket(data);
+      } catch {
+        showError("Network error sending order — please retry.");
+      }
+    }
+
+    // Hold-to-talk MediaRecorder
+    async function startRecording() {
+      showError("");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError("Mic not available here — use 'Upload audio' or 'Try a sample order'.");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        const preferred = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+        mediaRecorder = preferred ? new MediaRecorder(stream, { mimeType: preferred }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((tr) => tr.stop());
+          const mime = mediaRecorder.mimeType || "audio/webm";
+          const blob = new Blob(audioChunks, { type: mime });
+          if (blob.size > 0) submitOrder({ audioBlob: blob, filename: "voice.webm" });
+        };
+        mediaRecorder.start();
+        recordBtn.classList.add("recording");
+        recordLabel.textContent = "Listening… 🎙";
+        recordSub.textContent = "Release to send";
+      } catch {
+        showError("Mic permission denied — use 'Upload audio' or 'Try a sample order'.");
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+      recordBtn.classList.remove("recording");
+      recordLabel.textContent = "Order lah 🎙";
+      recordSub.textContent = "Hold to talk";
+    }
+
+    recordBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); startRecording(); });
+    recordBtn.addEventListener("pointerup", stopRecording);
+    recordBtn.addEventListener("pointercancel", stopRecording);
+
+    audioUpload.addEventListener("change", () => {
+      const file = audioUpload.files && audioUpload.files[0];
+      if (file) submitOrder({ audioBlob: file, filename: file.name });
+      audioUpload.value = "";
+    });
+
+    sampleBtn.addEventListener("click", () => {
+      textOrder.value = SAMPLE_ORDER;
+      submitOrder({ text: SAMPLE_ORDER });
+    });
+
+    sendTextBtn.addEventListener("click", () => {
+      const val = textOrder.value.trim();
+      if (!val) { showError("Type an order first, or tap 'Try a sample order'."); return; }
+      submitOrder({ text: val });
+    });
+
+    changeOrderBtn.addEventListener("click", () => {
+      if (!currentTicket) return;
+      document.getElementById("edit-c1").value = currentTicket.criteria[0] || "";
+      document.getElementById("edit-c2").value = currentTicket.criteria[1] || "";
+      document.getElementById("edit-c3").value = currentTicket.criteria[2] || "";
+      criteriaView.classList.add("hidden");
+      criteriaEdit.classList.remove("hidden");
+    });
+
+    cancelEditBtn.addEventListener("click", () => {
+      criteriaEdit.classList.add("hidden");
+      criteriaView.classList.remove("hidden");
+    });
+
+    saveEditBtn.addEventListener("click", async () => {
+      if (!currentTicket) return;
+      const updated = [
+        document.getElementById("edit-c1").value.trim(),
+        document.getElementById("edit-c2").value.trim(),
+        document.getElementById("edit-c3").value.trim(),
+      ];
+      const res = await fetch(`/api/tickets/${currentTicket.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "X-Passcode": getPasscode() },
+        body: JSON.stringify({ criteria: updated }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showError(data.detail || "Could not update criteria.");
+        return;
+      }
+      criteriaEdit.classList.add("hidden");
+      criteriaView.classList.remove("hidden");
+      renderTicket(data);
+    });
 
     passcodeBtn.addEventListener("click", checkPasscode);
   </script>
