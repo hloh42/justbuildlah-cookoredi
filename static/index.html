@@ -6,14 +6,12 @@
   <title>Cook Oredi? 🍳</title>
   <style>
     :root {
-      --bg: #0d1016;
-      --card: #161b24;
-      --surface: #10141c;
-      --border: #262e3d;
+      --bg: #0b0d12;
+      --card: #131720;
+      --border: #232938;
       --text: #f3f5f8;
-      --muted: #8f9bb0;
+      --muted: #8a95a8;
       --accent: #ff9f1c;
-      --accent-dark: #c97200;
       --green: #2ec4b6;
       --red: #ff595e;
     }
@@ -23,329 +21,232 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding: 14px;
+      line-height: 1.4;
+      padding: 18px 16px 32px;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
 
-    /* Compact Header */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .brand h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
-    .brand p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
-    .lock-pill {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .lock-pill.ok { border-color: var(--green); color: var(--green); }
-    .lock-pill.err { border-color: var(--red); color: var(--red); }
-
-    /* Passcode Drawer */
-    .drawer {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    /* Segmented Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px;
-      gap: 4px;
-    }
-    .tab-btn {
-      border: none;
+    /* Minimal Header */
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    h1 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+    .icon-btn {
       background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn.ok { color: var(--green); border-color: rgba(46, 196, 182, 0.4); }
+    .icon-btn.err { color: var(--red); border-color: rgba(255, 89, 94, 0.4); }
+
+    .drawer { display: flex; gap: 8px; }
+    input[type="password"], textarea {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    /* Clean Nav Row */
+    .nav { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tabs { display: flex; gap: 16px; }
+    .tab {
+      background: none;
+      border: none;
+      padding: 4px 0;
       color: var(--muted);
       font-size: 0.95rem;
       font-weight: 700;
-      padding: 10px 12px;
-      border-radius: 10px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+    .demo-switch { display: flex; gap: 6px; }
+    .pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
       cursor: pointer;
     }
-    .tab-btn.active { background: #232a38; color: var(--text); }
+    .pill.active { color: var(--text); border-color: var(--text); }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    input[type="password"], textarea {
-      width: 100%;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
+    /* Eval View — Airy, Zero Nested Boxes */
+    .section { display: flex; flex-direction: column; gap: 16px; }
+    .verdict-row { display: flex; flex-direction: column; gap: 4px; }
+    .verdict-main { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .verdict-main.ok { color: var(--green); }
+    .verdict-main.err { color: var(--red); }
+    .verdict-main.warn { color: var(--accent); }
+    .meta { color: var(--muted); font-size: 0.82rem; }
+    .order-title { font-size: 1rem; font-weight: 600; color: var(--text); }
+
+    /* Flat Criterion Rows */
+    .crit-list { display: flex; flex-direction: column; gap: 14px; padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .crit { display: flex; flex-direction: column; gap: 6px; }
+    .crit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .crit-label { font-size: 0.9rem; color: #dbe1ec; }
+    .crit-pct { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .crit-pct.ok { color: var(--green); }
+    .crit-pct.err { color: var(--red); }
+    .bar { width: 100%; height: 4px; background: #1f2533; border-radius: 999px; overflow: hidden; }
+    .bar > div { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .bar .ok { background: var(--green); }
+    .bar .err { background: var(--red); }
+
+    /* Buttons */
+    .row { display: flex; gap: 10px; align-items: center; }
     .btn {
+      flex: 1;
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 48px;
-      padding: 10px 14px;
+      min-height: 46px;
+      padding: 10px 16px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: #232936;
+      background: var(--card);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      width: 100%;
-      touch-action: manipulation;
-      user-select: none;
       text-decoration: none;
+      user-select: none;
+      touch-action: manipulation;
     }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary {
       background: var(--accent);
-      color: #111;
       border-color: var(--accent);
-      min-height: 76px;
+      color: #111;
+      min-height: 84px;
       font-size: 1.2rem;
+      border-radius: 16px;
     }
     .btn-primary.recording { background: var(--red); border-color: var(--red); color: #fff; }
-    .btn-primary:active { background: var(--accent-dark); }
-    .btn-green { background: var(--green); color: #091413; border-color: var(--green); }
-    .btn-red { background: rgba(255, 89, 94, 0.18); color: #ffd6d8; border-color: var(--red); }
-    .btn-small { width: auto; min-height: 40px; padding: 8px 14px; font-size: 0.88rem; }
-    .btn-sub { font-size: 0.78rem; font-weight: 500; opacity: 0.85; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #071413; }
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .btn-sub { font-size: 0.76rem; font-weight: 500; opacity: 0.8; }
 
-    /* Demo Switcher Chips */
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .chip.active { border-color: var(--accent); color: var(--text); background: rgba(255, 159, 28, 0.14); }
+    label.toggle { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--muted); cursor: pointer; }
+    label.toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
 
-    /* Eval Card */
-    .verdict {
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .verdict strong { font-size: 1.05rem; }
-    .verdict span { font-size: 0.84rem; opacity: 0.9; }
-    .verdict.ok { background: rgba(46, 196, 182, 0.14); border: 1px solid var(--green); color: #c9fff9; }
-    .verdict.err { background: rgba(255, 89, 94, 0.14); border: 1px solid var(--red); color: #ffd6d8; }
-    .verdict.warn { background: rgba(255, 159, 28, 0.12); border: 1px solid var(--accent); color: #ffe5be; }
-
-    .proof-strip {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: #232936;
-      color: var(--muted);
-    }
-    .badge.ok { background: rgba(46, 196, 182, 0.16); color: var(--green); }
-    .badge.err { background: rgba(255, 89, 94, 0.16); color: var(--red); }
-    .badge.warn { background: rgba(255, 159, 28, 0.16); color: var(--accent); }
-
-    .crit-list { display: flex; flex-direction: column; gap: 10px; }
-    .crit-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .crit-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-    .crit-text { font-size: 0.92rem; color: var(--text); }
-    .crit-score { font-size: 0.95rem; font-weight: 800; white-space: nowrap; }
-    .crit-score.ok { color: var(--green); }
-    .crit-score.err { color: var(--red); }
-    .bar-track { width: 100%; height: 8px; background: #232936; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
-    .bar-fill.ok { background: var(--green); }
-    .bar-fill.err { background: var(--red); }
-
-    label.toggle { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--text); cursor: pointer; }
-    label.toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
-    details { border-top: 1px solid var(--border); padding-top: 10px; }
-    details summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 0.86rem; }
+    details summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
     pre {
-      background: #090b10;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
       overflow-x: auto;
-      font-size: 0.78rem;
-      color: #d6deeb;
+      font-size: 0.76rem;
+      color: #cdd6e5;
       margin: 8px 0 0;
-      max-height: 240px;
+      max-height: 220px;
     }
-    .timeline { margin-top: 8px; font-size: 0.8rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-    .muted { color: var(--muted); font-size: 0.84rem; margin: 0; }
+    .timeline { margin-top: 8px; font-size: 0.78rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+    .err-line { color: var(--red); font-size: 0.86rem; font-weight: 600; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <!-- Compact Top Bar -->
     <header class="topbar">
-      <div class="brand">
-        <h1>Cook Oredi? 🍳</h1>
-        <p>Shout your order. Only leaves the kitchen when verified.</p>
-      </div>
-      <button id="passcode-toggle" class="lock-pill" type="button">🔒 Passcode</button>
+      <h1>Cook Oredi? 🍳</h1>
+      <button id="passcode-toggle" class="icon-btn" type="button">🔒 Passcode</button>
     </header>
 
-    <!-- Collapsible Passcode Drawer -->
     <div id="passcode-drawer" class="drawer hidden">
-      <input id="passcode-input" type="password" placeholder="Enter kitchen passcode" autocomplete="off" style="flex:1;" />
-      <button id="passcode-btn" class="btn btn-small btn-green" type="button">Unlock</button>
+      <input id="passcode-input" type="password" placeholder="Passcode" autocomplete="off" />
+      <button id="passcode-btn" class="btn btn-green" style="flex:0 0 auto; min-height:40px;" type="button">Unlock</button>
     </div>
 
-    <!-- 2-Tab Navigation -->
-    <nav class="tabs" aria-label="Views">
-      <button id="tab-eval" class="tab-btn active" type="button">Eval Card</button>
-      <button id="tab-order" class="tab-btn" type="button">New Order 🎙</button>
+    <nav class="nav">
+      <div class="tabs">
+        <button id="tab-eval" class="tab active" type="button">Eval</button>
+        <button id="tab-order" class="tab" type="button">Order</button>
+      </div>
+      <div class="demo-switch">
+        <button id="chip-live" class="pill hidden" type="button">Live</button>
+        <button id="chip-pass" class="pill active" type="button">PASS</button>
+        <button id="chip-fail" class="pill" type="button">FAIL</button>
+      </div>
     </nav>
 
-    <!-- VIEW 1: CLEAN 5-SECOND EVAL CARD -->
-    <section id="view-eval" class="card" aria-label="Eval Card">
-      <div class="row" style="justify-content: space-between;">
-        <div class="chips">
-          <button id="chip-live" class="chip hidden" type="button">Live Order</button>
-          <button id="chip-pass" class="chip active" type="button">Recorded PASS ✅</button>
-          <button id="chip-fail" class="chip" type="button">Recorded FAIL ❌</button>
-        </div>
-        <span id="ticket-state" class="badge ok">passed</span>
+    <!-- EVAL VIEW -->
+    <section id="view-eval" class="section" aria-label="Eval Card">
+      <div class="verdict-row">
+        <div id="verdict-main" class="verdict-main ok">✅ Cook oredi!</div>
+        <div id="meta-line" class="meta"></div>
       </div>
 
-      <!-- 5-Second Verdict Banner -->
-      <div id="verdict-banner" class="verdict ok">
-        <strong id="verdict-title">Cook oredi! Confirm plus chop ✅</strong>
-        <span id="verdict-sub">Independent pytest passed &amp; all 3 criteria ≥ 80%</span>
-      </div>
+      <div id="ticket-title" class="order-title"></div>
 
-      <!-- What was built -->
-      <div>
-        <div id="ticket-title" style="font-weight: 700; font-size: 1rem;"></div>
-        <p id="ticket-summary" class="muted" style="margin-top: 2px;"></p>
-      </div>
-
-      <!-- Proof Strip (Independent Checks) -->
-      <div id="proof-strip" class="proof-strip"></div>
-
-      <!-- 3 Calibrated Criterion Bars -->
       <div id="criteria-view" class="crit-list"></div>
 
-      <!-- Optional manual start when auto-cook is off -->
       <div id="planned-actions" class="row hidden">
-        <button id="approve-btn" class="btn btn-green" style="flex: 1;" type="button">
-          <span>Ok, cook!</span>
-          <span class="btn-sub">Send to kitchen</span>
-        </button>
+        <button id="approve-btn" class="btn btn-green" type="button">Ok, cook!</button>
       </div>
 
-      <!-- Final 1-Tap Human Decision (only on live PASS) -->
       <div id="pass-actions" class="row hidden">
-        <button id="accept-btn" class="btn btn-green" style="flex: 1;" type="button">
-          <span>Tapau! 🥡</span>
-          <span class="btn-sub">Accept &amp; open PR</span>
-        </button>
-        <button id="reject-btn" class="btn btn-red" style="flex: 1;" type="button">
-          <span>Don't want liao</span>
-          <span class="btn-sub">Reject — repo untouched</span>
-        </button>
+        <button id="accept-btn" class="btn btn-green" type="button">Tapau! 🥡</button>
+        <button id="reject-btn" class="btn btn-ghost" type="button">Don't want liao</button>
       </div>
 
-      <!-- PR link & patch download -->
       <div id="pr-actions" class="row hidden">
-        <a id="pr-link" class="btn btn-green hidden" style="flex: 1;" target="_blank" rel="noopener">Open GitHub PR ↗</a>
-        <a id="patch-link" class="btn" style="flex: 1;" target="_blank" rel="noopener">Download .patch</a>
+        <a id="pr-link" class="btn btn-green hidden" target="_blank" rel="noopener">Open PR ↗</a>
+        <a id="patch-link" class="btn btn-ghost" target="_blank" rel="noopener">Download .patch</a>
       </div>
 
-      <!-- Collapsible Technical Proof -->
       <details id="evidence-details" class="hidden">
-        <summary>Inspect Independent Pytest, Diff &amp; Timeline</summary>
+        <summary>Details (pytest · diff · timeline)</summary>
         <pre id="test-out-pre"></pre>
         <pre id="diff-pre"></pre>
         <div id="ticket-timeline" class="timeline"></div>
       </details>
     </section>
 
-    <!-- VIEW 2: CLEAN ORDER SCREEN -->
-    <section id="view-order" class="card hidden" aria-label="Place Order">
+    <!-- ORDER VIEW -->
+    <section id="view-order" class="section hidden" aria-label="Place Order">
       <button id="record-btn" class="btn btn-primary" type="button">
         <span id="record-label">Order lah 🎙</span>
         <span id="record-sub" class="btn-sub">Hold to talk</span>
       </button>
 
       <div class="row">
-        <label class="btn" style="flex: 1;" for="audio-upload">
+        <label class="btn btn-ghost" for="audio-upload">
           <span>Upload audio</span>
-          <span class="btn-sub">Got voice note already?</span>
           <input id="audio-upload" type="file" accept="audio/*" hidden />
         </label>
-        <button id="sample-btn" class="btn" style="flex: 1;" type="button">
-          <span>Try a sample order</span>
-          <span class="btn-sub">SG PayNow Bill Splitter</span>
-        </button>
+        <button id="sample-btn" class="btn btn-ghost" type="button">Sample order</button>
       </div>
 
-      <div id="order-error" class="verdict err hidden"></div>
-      <p id="order-feedback" class="muted">Hands-off mode: shout your order and walk away. We auto-switch to the Eval Card.</p>
+      <div id="order-error" class="err-line hidden"></div>
+      <div id="order-feedback" class="meta"></div>
 
       <details>
-        <summary>Type order &amp; Demo options (Sabotage C3 / Auto-Cook)</summary>
+        <summary>More (type order · Sabotage C3)</summary>
         <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
-          <textarea id="text-order" rows="3" maxlength="1000" placeholder="Or type your order here (max 1,000 chars)..."></textarea>
-          <button id="send-text-btn" class="btn" type="button">Send written order to kitchen</button>
+          <textarea id="text-order" rows="3" maxlength="1000" placeholder="Type order…"></textarea>
+          <button id="send-text-btn" class="btn" type="button">Send</button>
           <label class="toggle">
             <input id="auto-cook-toggle" type="checkbox" checked />
-            <span><strong>Hands-off Auto-Cook</strong> (no criteria pause; 1 auto-retry on FAIL)</span>
+            <span>Auto-cook (hands-off, 1 retry on FAIL)</span>
           </label>
           <label class="toggle">
             <input id="sabotage-toggle" type="checkbox" />
-            <span><strong>Test the Checker (Sabotage C3)</strong> — skip criterion 3 to prove refusal</span>
+            <span>Sabotage C3 (demo checker refusal)</span>
           </label>
-          <p class="muted">Target repo: <code>hloh42/cook-oredi-demo-target</code>. Never record personal info.</p>
         </div>
       </details>
     </section>
@@ -369,13 +270,9 @@
     const chipPass = document.getElementById("chip-pass");
     const chipFail = document.getElementById("chip-fail");
 
-    const ticketState = document.getElementById("ticket-state");
-    const verdictBanner = document.getElementById("verdict-banner");
-    const verdictTitle = document.getElementById("verdict-title");
-    const verdictSub = document.getElementById("verdict-sub");
+    const verdictMain = document.getElementById("verdict-main");
+    const metaLine = document.getElementById("meta-line");
     const ticketTitle = document.getElementById("ticket-title");
-    const ticketSummary = document.getElementById("ticket-summary");
-    const proofStrip = document.getElementById("proof-strip");
     const criteriaView = document.getElementById("criteria-view");
     const plannedActions = document.getElementById("planned-actions");
     const approveBtn = document.getElementById("approve-btn");
@@ -409,7 +306,7 @@
     let audioChunks = [];
 
     passcodeInput.value = localStorage.getItem("cook_oredi_passcode") || "";
-    if (passcodeInput.value) passcodeToggle.textContent = "🔑 Passcode saved";
+    if (passcodeInput.value) passcodeToggle.textContent = "🔑 Saved";
 
     function switchTab(which) {
       const isEval = which === "eval";
@@ -432,24 +329,17 @@
     }
 
     function showError(msg) {
-      if (!msg) {
-        orderError.classList.add("hidden");
-        orderError.textContent = "";
-      } else {
-        orderError.classList.remove("hidden");
-        orderError.textContent = msg;
-      }
+      orderError.textContent = msg || "";
+      orderError.classList.toggle("hidden", !msg);
     }
 
     function stopPolling() {
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     }
 
-    function fmtElapsed(sec) {
-      if (!sec && sec !== 0) return "0:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60).toString().padStart(2, "0");
-      return `${m}:${s}`;
+    function fmtTime(sec) {
+      if (!sec && sec !== 0) return "";
+      return `${Math.floor(sec / 60)}:${Math.floor(sec % 60).toString().padStart(2, "0")}`;
     }
 
     function renderTicket(t) {
@@ -462,81 +352,60 @@
         setActiveChip(t.id);
       }
 
-      ticketState.textContent = t.recorded_demo ? `${t.state} · recorded` : t.state;
-      ticketState.className = "badge " + (
-        ["passed", "completed", "waiting_for_pr_merge"].includes(t.state) ? "ok" :
-        ["failed", "rejected"].includes(t.state) ? "err" : "warn"
-      );
-
       if (t.state === "building" || t.state === "checking") {
-        verdictBanner.className = "verdict warn";
-        verdictTitle.textContent = t.state === "checking"
-          ? "Auntie tasting… running independent evals"
-          : `Cooking… 🔥 ${fmtElapsed(t.elapsed_s || 0)}`;
-        verdictSub.textContent = `Attempt ${t.attempt || 1} · polling every 3 s`;
+        verdictMain.className = "verdict-main warn";
+        verdictMain.textContent = t.state === "checking" ? "⏳ Auntie checking…" : `🔥 Cooking… ${fmtTime(t.elapsed_s || 0)}`;
       } else if (t.state === "passed") {
-        verdictBanner.className = "verdict ok";
-        verdictTitle.textContent = "Cook oredi! Confirm plus chop ✅";
-        verdictSub.textContent = "Independent pytest passed & all 3 criteria ≥ 80%";
+        verdictMain.className = "verdict-main ok";
+        verdictMain.textContent = "✅ Cook oredi!";
       } else if (t.state === "failed") {
-        verdictBanner.className = "verdict err";
-        verdictTitle.textContent = t.failure_reason || "Alamak, not cooked yet.";
-        verdictSub.textContent = "Never left the kitchen; nothing applied.";
+        verdictMain.className = "verdict-main err";
+        verdictMain.textContent = `❌ ${t.failure_reason || "Not cooked yet"}`;
       } else if (t.state === "waiting_for_pr_merge") {
-        verdictBanner.className = "verdict ok";
-        verdictTitle.textContent = `Tapau'd! PR #${t.pr_number} open 🥡`;
-        verdictSub.textContent = "Waiting for PR merge on GitHub…";
+        verdictMain.className = "verdict-main ok";
+        verdictMain.textContent = `🥡 PR #${t.pr_number} open`;
       } else if (t.state === "completed") {
-        verdictBanner.className = "verdict ok";
-        verdictTitle.textContent = "Order Completed! 🎉";
-        verdictSub.textContent = t.pr_url ? `PR #${t.pr_number} merged.` : "Verified .patch ready to download.";
+        verdictMain.className = "verdict-main ok";
+        verdictMain.textContent = "🎉 Completed";
       } else if (t.state === "rejected") {
-        verdictBanner.className = "verdict err";
-        verdictTitle.textContent = "Don't want liao";
-        verdictSub.textContent = "Rejected by owner; repo untouched.";
+        verdictMain.className = "verdict-main err";
+        verdictMain.textContent = "Rejected";
       } else {
-        verdictBanner.className = "verdict warn";
-        verdictTitle.textContent = "Uncle repeat your order:";
-        verdictSub.textContent = "Ready to send to the kitchen.";
+        verdictMain.className = "verdict-main warn";
+        verdictMain.textContent = "Ready to cook";
       }
 
-      ticketTitle.textContent = `#${t.id} · ${t.title}`;
-      ticketSummary.textContent = t.summary;
+      const meta = [];
+      if (t.recorded_demo) meta.push("recorded");
+      if (t.test_exit_code === 0) meta.push("pytest PASS");
+      else if (t.test_exit_code != null) meta.push(`pytest exit ${t.test_exit_code}`);
+      if (t.elapsed_s) meta.push(fmtTime(t.elapsed_s));
+      if (t.tokens_used) meta.push(`${Math.round(t.tokens_used / 1000)}k tok`);
+      metaLine.textContent = meta.join(" · ");
 
-      // Compact proof badges
-      const badges = [];
-      if (t.test_exit_code === 0) badges.push(`<span class="badge ok">Pytest: PASS (exit 0)</span>`);
-      else if (t.test_exit_code !== null && t.test_exit_code !== undefined) badges.push(`<span class="badge err">Pytest: FAIL (exit ${t.test_exit_code})</span>`);
-      if (t.red_then_green) badges.push(`<span class="badge ok">Red → Green ✓</span>`);
-      if (t.elapsed_s) badges.push(`<span class="badge">${fmtElapsed(t.elapsed_s)}</span>`);
-      if (t.tokens_used) badges.push(`<span class="badge">${t.tokens_used.toLocaleString()} tok</span>`);
-      if (t.attempt) badges.push(`<span class="badge">Attempt ${t.attempt}</span>`);
-      proofStrip.innerHTML = badges.join("");
+      ticketTitle.textContent = t.title;
 
-      // 3 Criterion Eval Bars
       criteriaView.innerHTML = "";
       const scoreMap = {};
       (t.scores || []).forEach((s) => { scoreMap[s.index] = s; });
       (t.criteria || []).forEach((c, idx) => {
-        const i = idx + 1;
-        const s = scoreMap[i];
-        const div = document.createElement("div");
-        div.className = "crit-item";
+        const s = scoreMap[idx + 1];
+        const row = document.createElement("div");
+        row.className = "crit";
         if (s) {
           const pct = Math.round(s.prob * 100);
           const cls = s.passed ? "ok" : "err";
-          const label = s.passed ? `Oredi · ${pct}%` : `Not yet · ${pct}%`;
-          div.innerHTML = `
-            <div class="crit-top">
-              <div class="crit-text"><strong>${i}.</strong> ${c}</div>
-              <div class="crit-score ${cls}">${label}</div>
+          row.innerHTML = `
+            <div class="crit-head">
+              <div class="crit-label">${idx + 1}. ${c}</div>
+              <div class="crit-pct ${cls}">${pct}%</div>
             </div>
-            <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+            <div class="bar"><div class="${cls}" style="width:${pct}%"></div></div>
           `;
         } else {
-          div.innerHTML = `<div class="crit-text"><strong>${i}.</strong> ${c}</div>`;
+          row.innerHTML = `<div class="crit-label">${idx + 1}. ${c}</div>`;
         }
-        criteriaView.appendChild(div);
+        criteriaView.appendChild(row);
       });
 
       plannedActions.classList.toggle("hidden", t.recorded_demo || t.state !== "planned");
@@ -551,10 +420,10 @@
 
       if (t.test_output || t.diff || (t.timeline && t.timeline.length)) {
         evidenceDetails.classList.remove("hidden");
-        testOutPre.textContent = t.test_output ? `Independent pytest (exit ${t.test_exit_code}):\n${t.test_output}` : "(pytest pending)";
-        diffPre.textContent = t.diff || "(diff pending)";
+        testOutPre.textContent = t.test_output ? `pytest (exit ${t.test_exit_code}):\n${t.test_output}` : "";
+        diffPre.textContent = t.diff || "";
         ticketTimeline.innerHTML = (t.timeline || [])
-          .map((ev) => `<div>[${ev.at}] <strong>${ev.state}</strong>: ${ev.message}${ev.tokens ? ` (${ev.tokens.toLocaleString()} tok)` : ""}</div>`)
+          .map((ev) => `<div>[${ev.at}] <strong>${ev.state}</strong> · ${ev.message}</div>`)
           .join("");
       } else {
         evidenceDetails.classList.add("hidden");
@@ -578,31 +447,24 @@
     }
 
     async function checkPasscode() {
-      const code = getPasscode();
-      passcodeToggle.textContent = "Checking…";
-      try {
-        const res = await fetch("/api/passcode-check", {
-          method: "POST",
-          headers: { "X-Passcode": code },
-        });
-        if (res.ok) {
-          passcodeToggle.textContent = "🔓 Unlocked";
-          passcodeToggle.className = "lock-pill ok";
-          passcodeDrawer.classList.add("hidden");
-        } else {
-          passcodeToggle.textContent = "🔒 Wrong code";
-          passcodeToggle.className = "lock-pill err";
-        }
-      } catch {
-        passcodeToggle.textContent = "🔒 Retry";
-        passcodeToggle.className = "lock-pill err";
+      const res = await fetch("/api/passcode-check", {
+        method: "POST",
+        headers: { "X-Passcode": getPasscode() },
+      }).catch(() => null);
+      if (res && res.ok) {
+        passcodeToggle.textContent = "🔓 Unlocked";
+        passcodeToggle.className = "icon-btn ok";
+        passcodeDrawer.classList.add("hidden");
+      } else {
+        passcodeToggle.textContent = "🔒 Wrong";
+        passcodeToggle.className = "icon-btn err";
       }
     }
 
     async function submitOrder({ audioBlob = null, filename = "order.webm", text = null }) {
       showError("");
       stopPolling();
-      orderFeedback.textContent = "Sending order to kitchen…";
+      orderFeedback.textContent = "Sending…";
       const fd = new FormData();
       if (audioBlob) fd.append("audio", audioBlob, filename);
       if (text) fd.append("text", text);
@@ -617,16 +479,16 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          showError(data.detail || `Error (${res.status}) — check passcode.`);
+          showError(data.detail || `Error (${res.status})`);
           if (res.status === 401) passcodeDrawer.classList.remove("hidden");
-          orderFeedback.textContent = "Order not accepted.";
+          orderFeedback.textContent = "";
           return;
         }
-        orderFeedback.textContent = "Order in the kitchen!";
+        orderFeedback.textContent = "";
         renderTicket(data);
         switchTab("eval");
       } catch {
-        showError("Network error sending order — please retry.");
+        showError("Network error — retry.");
       }
     }
 
@@ -639,7 +501,7 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (res.status === 401) passcodeDrawer.classList.remove("hidden");
-        alert(data.detail || `Action failed (${res.status}).`);
+        alert(data.detail || `Failed (${res.status})`);
         return;
       }
       renderTicket(data);
@@ -648,16 +510,13 @@
     async function loadDemo(demoId) {
       stopPolling();
       const res = await fetch(`/api/tickets/${demoId}`);
-      if (res.ok) {
-        renderTicket(await res.json());
-        switchTab("eval");
-      }
+      if (res.ok) { renderTicket(await res.json()); switchTab("eval"); }
     }
 
     async function startRecording() {
       showError("");
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showError("Mic not available — use 'Upload audio' or 'Try a sample order'.");
+        showError("Mic unavailable — use Upload or Sample.");
         return;
       }
       try {
@@ -670,8 +529,7 @@
         mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach((tr) => tr.stop());
-          const mime = mediaRecorder.mimeType || "audio/webm";
-          const blob = new Blob(audioChunks, { type: mime });
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
           if (blob.size > 0) submitOrder({ audioBlob: blob, filename: "voice.webm" });
         };
         mediaRecorder.start();
@@ -679,7 +537,7 @@
         recordLabel.textContent = "Listening… 🎙";
         recordSub.textContent = "Release to send";
       } catch {
-        showError("Mic permission denied — use 'Upload audio' or 'Try a sample order'.");
+        showError("Mic denied — use Upload or Sample.");
       }
     }
 
@@ -706,17 +564,16 @@
       if (f) submitOrder({ audioBlob: f, filename: f.name });
       audioUpload.value = "";
     });
-    sampleBtn.addEventListener("click", () => { textOrder.value = SAMPLE_ORDER; submitOrder({ text: SAMPLE_ORDER }); });
+    sampleBtn.addEventListener("click", () => submitOrder({ text: SAMPLE_ORDER }));
     sendTextBtn.addEventListener("click", () => {
       const val = textOrder.value.trim();
-      if (!val) { showError("Type an order first, or tap 'Try a sample order'."); return; }
+      if (!val) { showError("Type an order first."); return; }
       submitOrder({ text: val });
     });
     approveBtn.addEventListener("click", () => postAction("run"));
     acceptBtn.addEventListener("click", () => postAction("accept"));
     rejectBtn.addEventListener("click", () => postAction("reject"));
 
-    // Auto-load Recorded PASS on first visit so the 5-second Eval Card is immediately visible!
     loadDemo("demo-pass");
   </script>
 </body>

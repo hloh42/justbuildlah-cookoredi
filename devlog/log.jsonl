@@ -21,3 +21,5 @@
 {"t": "2026-12-05T13:40:47+08:00", "kind": "metric", "text": "WO-3+4 gemini-decision-1 smoke: 1.88s, PASS probs [93%, 89%, 94%], Sabotage C3 [92%, 82%, 1%]"}
 {"t": "2026-12-05T13:40:47+08:00", "kind": "commit", "text": "WO-3+4: hands-off builder, independent pytest + gemini-decision-1 checker, auto-retry, Tapau PR/patch, recorded demos", "sha": "bb06b16", "files": 14, "plus": 1363, "minus": 142}
 {"t": "2026-12-05T14:19:26+08:00", "kind": "decision", "text": "Decluttered UI into 2-tab mobile Eval Card / New Order view with auto-loaded PASS eval and 1-tap PASS/FAIL switcher"}
+{"t": "2026-12-05T14:19:26+08:00", "kind": "commit", "text": "WO-3+4: declutter UI into 2-tab Eval Card and New Order view", "sha": "8f4272c", "files": 2, "plus": 364, "minus": 250}
+{"t": "2026-12-05T14:39:57+08:00", "kind": "decision", "text": "Stripped UI down to ultra-minimal 4-block Eval Card (flat rows, thin 4px bars, zero nested boxes)"}
