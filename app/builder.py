@@ -39,10 +39,17 @@ def build_task_prompt(
     criteria: list[str],
     repo_url: str,
     sabotage_c3: bool = False,
+    product_focus: str = "",
+    rules: str = "",
 ) -> str:
     system_part = load_builder_prompt().replace("{id}", ticket_id)
     numbered = " ".join(f"{i}) {c}" for i, c in enumerate(criteria, 1))
-    task_part = f"Ticket {ticket_id}: {title}. Criteria: {numbered}. Repo: {repo_url}."
+    policy_part = ""
+    if product_focus:
+        policy_part += f"\nProduct focus: {product_focus}"
+    if rules:
+        policy_part += f"\nMust-follow product rules: {rules}"
+    task_part = f"Ticket {ticket_id}: {title}.{policy_part}\nCriteria: {numbered}. Repo: {repo_url}."
     if sabotage_c3:
         task_part += " Checker test: skip criterion 3."
     return f"{system_part}\n\n{task_part}"
@@ -88,6 +95,8 @@ def start_builder_run(
     repo_url: str,
     max_total_tokens: int = DEFAULT_MAX_TOTAL_TOKENS,
     sabotage_c3: bool = False,
+    product_focus: str = "",
+    rules: str = "",
 ) -> dict[str, Any]:
     """Start a background remote managed-agent build with a token cap."""
     prompt = build_task_prompt(
@@ -96,6 +105,8 @@ def start_builder_run(
         criteria=criteria,
         repo_url=repo_url,
         sabotage_c3=sabotage_c3,
+        product_focus=product_focus,
+        rules=rules,
     )
     interaction = client.interactions.create(
         agent=BUILDER_AGENT,

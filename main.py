@@ -17,6 +17,7 @@ from app.demos import get_recorded_demos
 from app.harness import accept_ticket, advance_ticket, reject_ticket, start_cooking
 from app.intake import intake
 from app.models import Ticket, TicketState, TimelineEvent
+from app.policy import ProductPolicy, get_policy, set_policy
 from app.store import get_ticket, save_ticket
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -63,6 +64,18 @@ def passcode_check(_: None = Depends(require_passcode)) -> dict[str, bool]:
 def list_recorded_demos() -> list[Ticket]:
     """Read-only recorded runs accessible without passcode."""
     return get_recorded_demos()
+
+
+@app.get("/api/policy", response_model=ProductPolicy)
+def read_policy() -> ProductPolicy:
+    """Return the active Product Owner policy governing all autonomous agent loops."""
+    return get_policy()
+
+
+@app.put("/api/policy", response_model=ProductPolicy)
+def update_policy(body: ProductPolicy, _: None = Depends(require_passcode)) -> ProductPolicy:
+    """Update the Product Owner policy that governs every future agent loop."""
+    return set_policy(body)
 
 
 @app.post("/api/tickets", response_model=Ticket)

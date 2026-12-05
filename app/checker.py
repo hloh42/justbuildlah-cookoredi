@@ -65,9 +65,13 @@ def grade_criteria(
     criteria: list[str],
     diff_text: str,
     test_output: str,
+    pass_threshold: float = PASS_THRESHOLD,
+    rules: str = "",
 ) -> list[CriterionScore]:
     """Grade all criteria in one pass with gemini-decision-1 (never passes builder summary)."""
     base_instruction = load_checker_prompt()
+    if rules:
+        base_instruction += f"\nProduct rules that must not be violated: {rules}"
     trimmed_diff = diff_text[:MAX_DIFF_CHARS]
     trimmed_out = test_output[:MAX_TEST_OUT_CHARS]
     evidence = (
@@ -100,7 +104,7 @@ def grade_criteria(
                 criterion=c,
                 prob=round(prob, 4),
                 confidence=round(conf, 4) if conf is not None else None,
-                passed=prob >= PASS_THRESHOLD,
+                passed=prob >= pass_threshold,
             )
         )
     return scores
@@ -111,6 +115,7 @@ def evaluate_pass_rule(
     red_then_green: bool,
     touched_existing_tests: bool,
     scores: list[CriterionScore],
+    pass_threshold: float = PASS_THRESHOLD,
 ) -> tuple[bool, str | None]:
     """Deterministic PASS rule enforced in Python, never by a model."""
     if touched_existing_tests:
@@ -123,7 +128,7 @@ def evaluate_pass_rule(
         return False, "Alamak, checker returned no scores."
 
     weakest = min(scores, key=lambda s: s.prob)
-    if weakest.prob < PASS_THRESHOLD:
+    if weakest.prob < pass_threshold:
         pct = int(round(weakest.prob * 100))
         return False, f"Alamak, not cooked yet. Criterion {weakest.index} only {pct}%."
     return True, None

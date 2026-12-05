@@ -175,6 +175,7 @@
       <div class="tabs">
         <button id="tab-eval" class="tab active" type="button">Eval</button>
         <button id="tab-order" class="tab" type="button">Order</button>
+        <button id="tab-rules" class="tab" type="button">Factory Rules</button>
       </div>
       <div class="demo-switch">
         <button id="chip-live" class="pill hidden" type="button">Live</button>
@@ -209,11 +210,43 @@
       </div>
 
       <details id="evidence-details" class="hidden">
-        <summary>Details (pytest · diff · timeline)</summary>
+        <summary>Tech log (pytest · diff · timeline)</summary>
         <pre id="test-out-pre"></pre>
         <pre id="diff-pre"></pre>
         <div id="ticket-timeline" class="timeline"></div>
       </details>
+    </section>
+
+    <!-- FACTORY RULES VIEW (Dark Factory Policy) -->
+    <section id="view-rules" class="section hidden" aria-label="Factory Rules">
+      <div class="meta">Set once — governs every autonomous agent loop without owner intervention.</div>
+      <div class="crit">
+        <div class="crit-label">Product Focus (North Star)</div>
+        <textarea id="policy-focus" rows="2" maxlength="600"></textarea>
+      </div>
+      <div class="crit">
+        <div class="crit-label">Must-Follow Rules</div>
+        <textarea id="policy-rules" rows="2" maxlength="600"></textarea>
+      </div>
+      <div class="row">
+        <div class="crit" style="flex:1;">
+          <div class="crit-head">
+            <span class="crit-label">Pass Bar</span>
+            <span id="policy-bar-val" class="crit-pct ok">80%</span>
+          </div>
+          <input id="policy-bar" type="range" min="50" max="95" step="5" value="80" />
+        </div>
+        <div class="crit" style="flex:0 0 120px;">
+          <div class="crit-label">Auto-Retries</div>
+          <input id="policy-retries" type="number" min="0" max="3" value="1" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;" />
+        </div>
+      </div>
+      <div class="crit">
+        <div class="crit-label">Target Repo URL</div>
+        <input id="policy-repo" type="text" style="width:100%;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:0.88rem;" />
+      </div>
+      <button id="save-policy-btn" class="btn btn-green" type="button">Save Factory Rules</button>
+      <div id="policy-status" class="meta"></div>
     </section>
 
     <!-- ORDER VIEW -->
@@ -263,8 +296,18 @@
 
     const tabEval = document.getElementById("tab-eval");
     const tabOrder = document.getElementById("tab-order");
+    const tabRules = document.getElementById("tab-rules");
     const viewEval = document.getElementById("view-eval");
     const viewOrder = document.getElementById("view-order");
+    const viewRules = document.getElementById("view-rules");
+    const policyFocus = document.getElementById("policy-focus");
+    const policyRules = document.getElementById("policy-rules");
+    const policyBar = document.getElementById("policy-bar");
+    const policyBarVal = document.getElementById("policy-bar-val");
+    const policyRetries = document.getElementById("policy-retries");
+    const policyRepo = document.getElementById("policy-repo");
+    const savePolicyBtn = document.getElementById("save-policy-btn");
+    const policyStatus = document.getElementById("policy-status");
 
     const chipLive = document.getElementById("chip-live");
     const chipPass = document.getElementById("chip-pass");
@@ -309,11 +352,48 @@
     if (passcodeInput.value) passcodeToggle.textContent = "🔑 Saved";
 
     function switchTab(which) {
-      const isEval = which === "eval";
-      tabEval.classList.toggle("active", isEval);
-      tabOrder.classList.toggle("active", !isEval);
-      viewEval.classList.toggle("hidden", !isEval);
-      viewOrder.classList.toggle("hidden", isEval);
+      tabEval.classList.toggle("active", which === "eval");
+      tabOrder.classList.toggle("active", which === "order");
+      tabRules.classList.toggle("active", which === "rules");
+      viewEval.classList.toggle("hidden", which !== "eval");
+      viewOrder.classList.toggle("hidden", which !== "order");
+      viewRules.classList.toggle("hidden", which !== "rules");
+      if (which === "rules") loadPolicy();
+    }
+
+    async function loadPolicy() {
+      const res = await fetch("/api/policy").catch(() => null);
+      if (!res || !res.ok) return;
+      const p = await res.json();
+      policyFocus.value = p.product_focus || "";
+      policyRules.value = p.rules || "";
+      const pct = Math.round((p.pass_threshold || 0.8) * 100);
+      policyBar.value = pct;
+      policyBarVal.textContent = `${pct}%`;
+      policyRetries.value = p.max_retries ?? 1;
+      policyRepo.value = p.repo_url || "";
+    }
+
+    async function savePolicy() {
+      policyStatus.textContent = "Saving…";
+      const res = await fetch("/api/policy", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-Passcode": getPasscode() },
+        body: JSON.stringify({
+          product_focus: policyFocus.value.trim(),
+          rules: policyRules.value.trim(),
+          pass_threshold: Number(policyBar.value) / 100,
+          max_retries: Number(policyRetries.value),
+          repo_url: policyRepo.value.trim(),
+        }),
+      });
+      if (res.ok) {
+        policyStatus.textContent = "Saved — all future agent loops now follow these rules.";
+      } else {
+        const d = await res.json().catch(() => ({}));
+        policyStatus.textContent = d.detail || "Enter passcode to save rules.";
+        if (res.status === 401) passcodeDrawer.classList.remove("hidden");
+      }
     }
 
     function setActiveChip(which) {
@@ -376,11 +456,9 @@
       }
 
       const meta = [];
-      if (t.recorded_demo) meta.push("recorded");
-      if (t.test_exit_code === 0) meta.push("pytest PASS");
-      else if (t.test_exit_code != null) meta.push(`pytest exit ${t.test_exit_code}`);
+      if (t.recorded_demo) meta.push("recorded example");
+      if (t.attempt && t.attempt > 1) meta.push(`self-healed on attempt ${t.attempt}`);
       if (t.elapsed_s) meta.push(fmtTime(t.elapsed_s));
-      if (t.tokens_used) meta.push(`${Math.round(t.tokens_used / 1000)}k tok`);
       metaLine.textContent = meta.join(" · ");
 
       ticketTitle.textContent = t.title;
@@ -552,6 +630,9 @@
     passcodeBtn.addEventListener("click", checkPasscode);
     tabEval.addEventListener("click", () => switchTab("eval"));
     tabOrder.addEventListener("click", () => switchTab("order"));
+    tabRules.addEventListener("click", () => switchTab("rules"));
+    policyBar.addEventListener("input", () => { policyBarVal.textContent = `${policyBar.value}%`; });
+    savePolicyBtn.addEventListener("click", savePolicy);
     chipLive.addEventListener("click", () => { if (liveTicket) renderTicket(liveTicket); });
     chipPass.addEventListener("click", () => loadDemo("demo-pass"));
     chipFail.addEventListener("click", () => loadDemo("demo-fail"));

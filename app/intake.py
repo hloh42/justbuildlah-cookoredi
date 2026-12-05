@@ -10,6 +10,7 @@ from typing import Any, Literal
 import httpx
 
 from app.models import Ticket, TicketDraft, TicketState, TimelineEvent
+from app.policy import get_policy
 
 TICKET_WRITER_MODEL = "gemini-4-hydrogen"
 DEFAULT_REPO_URL = "https://github.com/hloh42/cook-oredi-demo-target"
@@ -85,8 +86,11 @@ def intake(
     if not audio_bytes and not (text and text.strip()):
         raise ValueError("Provide either an audio recording or text order.")
 
-    ctx = repo_context if repo_context is not None else load_repo_context(repo_url)
+    policy = get_policy()
+    effective_repo = repo_url if repo_url != DEFAULT_REPO_URL else policy.repo_url
+    ctx = repo_context if repo_context is not None else load_repo_context(effective_repo)
     system_prompt = load_ticket_writer_prompt()
+    policy_block = f"Product focus: {policy.product_focus}\nProduct rules: {policy.rules}"
 
     blocks: list[dict[str, Any]] = []
     if audio_bytes:
@@ -99,7 +103,7 @@ def intake(
             }
         )
         task_text = (
-            f"Spoken request attached (audio).\nRepository: {repo_url}\n"
+            f"Spoken request attached (audio).\n{policy_block}\nRepository: {effective_repo}\n"
             f"Existing code context:\n{ctx}"
         )
         if text and text.strip():
@@ -111,7 +115,7 @@ def intake(
                 "type": "text",
                 "text": (
                     f"Written request from builder: {text.strip()}\n"
-                    f"Repository: {repo_url}\nExisting code context:\n{ctx}"
+                    f"{policy_block}\nRepository: {effective_repo}\nExisting code context:\n{ctx}"
                 ),
             }
         )

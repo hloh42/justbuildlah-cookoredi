@@ -16,6 +16,7 @@ from app.builder import (
 )
 from app.checker import evaluate_pass_rule, grade_criteria, verify_diff_locally
 from app.models import Ticket, TicketState, TimelineEvent
+from app.policy import get_policy
 from app.pr import check_pr_merged, open_github_pr
 from app.store import check_and_record_run_slot, save_ticket
 
@@ -33,6 +34,7 @@ def start_cooking(ticket: Ticket, client: Any) -> tuple[Ticket, int | None, str 
     if not allowed:
         return ticket, 429, reason
 
+    policy = get_policy()
     max_tokens = int(os.environ.get("MAX_BUILDER_TOKENS", str(DEFAULT_MAX_TOTAL_TOKENS)))
     started = start_builder_run(
         client=client,
@@ -42,6 +44,8 @@ def start_cooking(ticket: Ticket, client: Any) -> tuple[Ticket, int | None, str 
         repo_url=ticket.repo_url,
         max_total_tokens=max_tokens,
         sabotage_c3=ticket.sabotage_c3,
+        product_focus=policy.product_focus,
+        rules=policy.rules,
     )
     ticket.attempt = 1
     ticket.interaction_id = started["interaction_id"]
@@ -143,16 +147,26 @@ def advance_ticket(ticket: Ticket, client: Any) -> Ticket:
     ticket.test_exit_code = real_exit_code
     ticket.test_output = real_test_output
 
+    policy = get_policy()
+
     # Stage C: independent calibrated grader (gemini-decision-1, NEVER receives builder summary)
-    scores = grade_criteria(client, ticket.criteria, ev.diff, real_test_output)
+    scores = grade_criteria(
+        client,
+        ticket.criteria,
+        ev.diff,
+        real_test_output,
+        pass_threshold=policy.pass_threshold,
+        rules=policy.rules,
+    )
     ticket.scores = scores
 
-    # Stage D: deterministic PASS rule in Python
+    # Stage D: deterministic PASS rule in Python using Product Owner's configured threshold
     passed, fail_reason = evaluate_pass_rule(
         test_exit_code=real_exit_code,
         red_then_green=ev.red_then_green,
         touched_existing_tests=touched_old,
         scores=scores,
+        pass_threshold=policy.pass_threshold,
     )
 
     if passed:
@@ -161,14 +175,15 @@ def advance_ticket(ticket: Ticket, client: Any) -> Ticket:
         ticket.timeline.append(
             TimelineEvent(
                 state=TicketState.passed.value,
-                message="Cook oredi! Confirm plus chop ✅ All criteria >= 80% & independent pytest passed.",
+                message=f"Cook oredi! Confirm plus chop ✅ All criteria >= {int(round(policy.pass_threshold * 100))}%.",
             )
         )
         save_ticket(ticket)
         return ticket
 
-    # Self-healing auto-retry (max 1 retry, skipped when sabotage_c3 demo toggle is on)
-    if ticket.attempt < MAX_ATTEMPTS and not ticket.sabotage_c3 and ticket.environment_id:
+    # Self-healing auto-retry governed by policy.max_retries (skipped when sabotage_c3 is on)
+    max_attempts = 1 + policy.max_retries
+    if ticket.attempt < max_attempts and not ticket.sabotage_c3 and ticket.environment_id:
         score_summary = "\n".join(
             f"- Criterion {s.index} ({int(round(s.prob * 100))}%): {s.criterion}"
             for s in scores
