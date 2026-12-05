@@ -1,0 +1,5 @@
+# Large or local-only files. Look at every image in shots/ before publishing.
+clips/
+video/
+rec.json
+rec.log
