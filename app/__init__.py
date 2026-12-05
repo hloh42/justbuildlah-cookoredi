@@ -1,0 +1,1 @@
+"""Cook Oredi application package."""

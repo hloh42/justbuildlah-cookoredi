@@ -105,7 +105,7 @@ gcloud run deploy cook-oredi --source . --region asia-southeast1 --allow-unauthe
 
 - Demo target: `gh repo create cook-oredi-demo-target --public --source . --push`, run from its folder.
 - Main repo: `hloh42/justbuildlah-cookoredi`, remote `origin`, branch `main`. It is **already public**: every push is published at once.
-- **Secret scan on every push:** `.git/hooks/pre-push` runs it automatically on each pushed commit and blocks the push on a hit (it prints file and line, never the secret). By hand: `git grep -nE 'AIza[0-9A-Za-z_-]{35}'` and `git log -p | grep -nE 'AIza[0-9A-Za-z_-]{35}'` must both be empty. `.env` must never appear in `git log --all -- .env`.
+- **Secret scan on every push:** `.git/hooks/pre-push` runs it automatically on each pushed commit and blocks the push on a hit (it prints file and line, never the secret). By hand: `git grep -nE 'AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{40,}'` and `git log -p | grep -nE 'AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{40,}'` (Gemini keys come in two formats: `AIza…` and the newer `AQ.…`) must both be empty. `.env` must never appear in `git log --all -- .env`.
 - Licence: an Apache-2.0 `LICENSE` file at the root.
 
 ## E8. Evidence and the build log (every role)

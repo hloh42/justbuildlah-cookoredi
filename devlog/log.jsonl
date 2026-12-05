@@ -1,1 +1,3 @@
 {"t": "2026-12-05T10:46:11+08:00", "kind": "start", "text": "Started Cook Oredi?"}
+{"t": "2026-12-05T11:16:04+08:00", "kind": "commit", "text": "Brief, harness workflows and devlog: before any code", "sha": "8441ba6", "files": 16, "plus": 885, "minus": 0}
+{"t": "2026-12-05T12:00:28+08:00", "kind": "decision", "text": "WO-0 spike: use environment.sources repository mount + agent_config.max_total_tokens + explicit environments.delete cleanup"}

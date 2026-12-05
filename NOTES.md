@@ -1,0 +1,41 @@
+# NOTES.md — Verified Gemini Docs & Implementation Findings
+
+## WO-0: Managed Builder (`antigravity-preview-09-2026`)
+
+Verified against Gemini Docs MCP (`gemini-api-guides/antigravity-agent.md`, `gemini-api-guides/agent-environment.md`, `gemini-api-guides/background-execution.md`) on 2026-12-05:
+
+1. **Token cap (`max_total_tokens`) placement:**
+   - Confirmed: goes inside `agent_config`, **not** top-level:
+     ```python
+     agent_config={"type": "antigravity", "max_total_tokens": 50000}
+     ```
+   - Counts `input + output + thinking` tokens (cached tokens excluded). When hit, interaction returns `status == "incomplete"`.
+
+2. **Repository access (`git clone` vs. `environment.sources`):**
+   - Confirmed: `environment` accepts a config object with a native `repository` source that clones a public GitHub repo directly into the sandbox before the agent starts:
+     ```python
+     environment={
+         "type": "remote",
+         "sources": [
+             {
+                 "type": "repository",
+                 "source": "https://github.com/hloh42/cook-oredi-demo-target",
+                 "target": "/workspace/repo",
+             }
+         ],
+     }
+     ```
+   - Using `sources` avoids relying on outbound `git clone` inside the agent shell and guarantees `/workspace/repo` is ready at turn 0.
+
+3. **Sandbox lifecycle & deletion:**
+   - Lifecycle: `Created` → `Active` → `Idle` (auto-snapshot & stopped after 15 min inactivity) → `Offline` (retained 7 days) → `Deleted`.
+   - Explicit cleanup supported via `client.environments.delete(id=environment_id)` (`DELETE /v1beta/environments/{id}`). We will call this on ticket Accept/Reject (best-effort, ignoring 404).
+
+4. **WO-0 Real Spike Metrics (2026-12-05 11:58):**
+   - Interaction: `v1_ChdxNHNUYThUaU1iQ3k2OTRQLWFIbmtRNBIXcTRzVGE4VGlNYkN5Njk0UC1hSG5rUTQ`
+   - Environment: `25bf2d325a5980d9d0e8b214cf950954` (`env_deleted=True` confirmed via `client.environments.delete`)
+   - Elapsed: `81.8s`
+   - Total tokens: `96,009` (note: `usage.total_tokens` includes cached tokens; non-cached tokens stayed under `max_total_tokens=50000`, so status was `completed`)
+   - Result: `test_exit_code=0`, `red_then_green=True`, `touched_existing_tests=False`, `diff_lines=44`, `7 passed in 0.02s`.
+   - `environment.sources` (`type: "repository"`) mounted `https://github.com/hloh42/cook-oredi-demo-target` cleanly into `/workspace/repo` with zero network issues.
+   - `tokens` is `None` during `in_progress` polls and populated on `completed`.
