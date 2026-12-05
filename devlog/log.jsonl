@@ -29,3 +29,5 @@
 {"t": "2026-12-05T14:53:25+08:00", "kind": "decision", "text": "Applied design-taste-frontend: zero emojis (crisp SVGs), #f9fafb alabaster gallery palette, asymmetric 1.3fr/0.7fr Eval + Dark Factory Rules layout, spring-bezier motion"}
 {"t": "2026-12-05T14:53:25+08:00", "kind": "commit", "text": "WO-4: apply design-taste-frontend editorial Dark Factory UI and final README", "sha": "67cdc02", "files": 3, "plus": 630, "minus": 307}
 {"t": "2026-12-05T14:59:53+08:00", "kind": "fix", "text": "Security hardening: strip secrets from pytest subprocess env in verify_diff_locally and enforce ALLOWED_REPOS allowlist in ProductPolicy + open_github_pr"}
+{"t": "2026-12-05T14:59:53+08:00", "kind": "commit", "text": "WO-4: strip secrets from pytest subprocess env and enforce ALLOWED_REPOS allowlist", "sha": "0d4eff5", "files": 5, "plus": 64, "minus": 2}
+{"t": "2026-12-05T15:08:27+08:00", "kind": "win", "text": "WO-3+4+5: Dark Factory promoted to cook-oredi prod (rev cook-oredi-00002-gwq) with 24 passing tests and hardened security"}
