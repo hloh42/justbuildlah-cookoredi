@@ -14,3 +14,5 @@
 {"t": "2026-12-05T13:07:31+08:00", "kind": "commit", "text": "WO-1: verified on staging and promoted to prod", "sha": "8165177", "files": 4, "plus": 48, "minus": 1}
 {"t": "2026-12-05T13:11:37+08:00", "kind": "decision", "text": "WO-2 intake: inject live demo_lib source into gemini-4-hydrogen + response_format JSON schema so criteria cite real functions"}
 {"t": "2026-12-05T13:11:37+08:00", "kind": "metric", "text": "WO-2 gemini-4-hydrogen intake: 25.47s, 2580 tokens, 3 concrete criteria referencing calculate_sg_total/crc16_ccitt/build_whatsapp_link"}
+{"t": "2026-12-05T13:11:37+08:00", "kind": "commit", "text": "WO-2: voice/audio/text intake with gemini-4-hydrogen and live ticket card", "sha": "6754ff3", "files": 11, "plus": 899, "minus": 57}
+{"t": "2026-12-05T13:29:36+08:00", "kind": "win", "text": "WO-2: voice/audio/text intake verified on staging"}
