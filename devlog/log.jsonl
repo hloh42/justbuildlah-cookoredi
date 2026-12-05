@@ -1,3 +1,6 @@
 {"t": "2026-12-05T10:46:11+08:00", "kind": "start", "text": "Started Cook Oredi?"}
 {"t": "2026-12-05T11:16:04+08:00", "kind": "commit", "text": "Brief, harness workflows and devlog: before any code", "sha": "8441ba6", "files": 16, "plus": 885, "minus": 0}
 {"t": "2026-12-05T12:00:28+08:00", "kind": "decision", "text": "WO-0 spike: use environment.sources repository mount + agent_config.max_total_tokens + explicit environments.delete cleanup"}
+{"t": "2026-12-05T12:00:28+08:00", "kind": "commit", "text": "WO-0: managed-agent spike verified with slugify on cook-oredi-demo-target", "sha": "d0840ee", "files": 16, "plus": 578, "minus": 35}
+{"t": "2026-12-05T12:15:59+08:00", "kind": "win", "text": "WO-0: managed-agent spike verified on hloh42/cook-oredi-demo-target"}
+{"t": "2026-12-05T12:15:59+08:00", "kind": "metric", "text": "WO-0 antigravity-preview-09-2026 spike: 81.8s, 96009 total tokens, 7 passed, env_deleted=true"}
