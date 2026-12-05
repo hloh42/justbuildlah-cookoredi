@@ -25,6 +25,7 @@ def require_passcode(x_passcode: str | None = Header(default=None, alias="X-Pass
 
 
 @app.get("/healthz")
+@app.get("/health")
 def healthz() -> dict[str, bool]:
     return {"ok": True}
 

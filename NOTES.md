@@ -39,3 +39,6 @@ Verified against Gemini Docs MCP (`gemini-api-guides/antigravity-agent.md`, `gem
    - Result: `test_exit_code=0`, `red_then_green=True`, `touched_existing_tests=False`, `diff_lines=44`, `7 passed in 0.02s`.
    - `environment.sources` (`type: "repository"`) mounted `https://github.com/hloh42/cook-oredi-demo-target` cleanly into `/workspace/repo` with zero network issues.
    - `tokens` is `None` during `in_progress` polls and populated on `completed`.
+
+## WO-1: Cloud Run Gotcha
+- **Google Frontend (GFE) intercepts `/healthz`** on `*.run.app` and returns a Google 404 before reaching the container. Added `GET /health` alongside `GET /healthz` in `main.py` so Cloud Run health checks use `/health`.

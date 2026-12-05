@@ -7,7 +7,7 @@ Criteria:
  2. [local] `GET /` returns HTTP 200 HTML containing "Cook Oredi?", Singlish + plain-English microcopy ("Order lah", "Hold to talk"), mobile viewport meta tag, and passcode input. → proof: `.venv/bin/pytest -q tests/test_wo1_skeleton.py` and `curl -fsS http://127.0.0.1:8080/`
  3. [local] Passcode dependency rejects missing or wrong `X-Passcode` with HTTP 401 (`"Who you? Need passcode."`) and accepts the matching `APP_PASSCODE` using `hmac.compare_digest`. → proof: `.venv/bin/pytest -q tests/test_wo1_skeleton.py`
  4. [local] `Dockerfile` (python:3.12-slim + git + uvicorn) and `.gcloudignore` (excluding `.env`, `.git`, `.venv`, `devlog/clips`, `devlog/video`, `__pycache__`) exist and are valid. → proof: file checks in verifier
- 5. [deployed] On `cook-oredi-staging`, `GET $STAGING_URL/healthz` returns `{"ok": true}`, `GET $STAGING_URL/` returns 200 with "Cook Oredi?", and `POST $STAGING_URL/api/passcode-check` returns 401 without `X-Passcode`. → proof: `curl` commands against `$STAGING_URL`
+ 5. [deployed] On `cook-oredi-staging`, `GET $STAGING_URL/health` returns `{"ok": true}` (GFE reserves `/healthz` on Cloud Run), `GET $STAGING_URL/` returns 200 with "Cook Oredi?", and `POST $STAGING_URL/api/passcode-check` returns 401 without `X-Passcode`. → proof: `curl` commands against `$STAGING_URL`
  6. [local] Guardrails hold: zero secrets in repo, allowed models only, all WO-0 tests still pass (`pytest -q`). → proof: `.venv/bin/pytest -q` + secret/model greps
 
 Files:

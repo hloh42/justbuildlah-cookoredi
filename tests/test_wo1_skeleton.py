@@ -12,6 +12,12 @@ def test_healthz_returns_ok():
     assert resp.json() == {"ok": True}
 
 
+def test_health_returns_ok():
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    assert resp.json() == {"ok": True}
+
+
 def test_index_returns_mobile_cook_oredi_page():
     resp = client.get("/")
     assert resp.status_code == 200
