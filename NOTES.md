@@ -56,3 +56,21 @@ Verified against Gemini Docs MCP (`python-sdk/.../noulanswer.py.md`) and real `g
   - Passing SG PayNow Bill Splitter diff: `passed=True`, probs `[0.9287, 0.8924, 0.9412]` (all ≥ 0.80).
   - Sabotage C3 diff (WhatsApp links omitted): `passed=False`, `"Alamak, not cooked yet. Criterion 3 only 1%."`, probs `[0.9169, 0.8204, 0.01]`.
 - `app/prompts/ticket_writer.txt` updated to generate plain-English behavioral criteria (no internal function names) and `POST /api/tickets` defaults to `auto_cook=true` (hands-off factory with max 1 same-sandbox auto-retry).
+
+
+## WO-8 (Fix #1): Planner + Decider + Fresh-Context Remote Sandbox Reuse
+Verified against Gemini Docs MCP (`gemini-api-guides/antigravity-agent.md#environments`) and SDK inspection on 2026-12-05:
+- Passing `environment=environment_id` (`"env_abc123"`) on subsequent `client.interactions.create(agent="antigravity-preview-09-2026", ...)` calls **without** `previous_interaction_id` reuses the exact same Linux sandbox filesystem (`/workspace/repo` files written by earlier subtasks persist) while starting the LLM context window at **0 tokens** (eliminating multi-turn context rot).
+- `client.environments.files` exposes `list`, `download`, and `upload` for direct artifact retrieval in Fix #2.
+
+## WO-9 (Fix #2 + ADR-001): Platform-Agnostic Ports, Isolated Git Worktrees & Zero-JSON-Diff Sync
+Verified against Gemini Docs MCP (`python-sdk/.../google_genai.py.md` — `GeminiNextGenEnvironmentFiles.download`) and `tests/test_wo9_platform_agnostic_worktree.py` on 2026-12-05:
+- **SDK signature nuance:** `client.environments.files.download` accepts `(environment_id=env_id, path="repo/<rel_path>")` (also tested fallback `environment=env_id`) and returns raw `bytes`.
+- **Zero-JSON-diff handoff:** Workers now emit only a compact `WorkerReceipt` (`{"status": "done", "summary": "...", "files_changed": [...], "red_confirmed": true}`). For remote sandboxes, raw bytes are downloaded into an isolated host `GitWorktreeManager` (`workspaces/{ticket_id}/`) where `ScopeViolationError` enforces `allowed_write_files` before Python computes deterministic `git add -N . && git --no-pager diff HEAD`.
+- **ADR-001 Platform Agnosticism:** Orchestration (`app/planner.py`, `app/harness.py`, `app/checker.py`, `app/worktree.py`) talks strictly to `app/ports.py` (`StructuredLLMPort`, `CalibratedJudgePort`, `WorkerRuntimePort`), proven end-to-end with `GEMINI_API_KEY` unset via `OpenAICompatibleLLM` / `OpenAICompatibleJudge` + `LocalWorktreeCliRuntime`.
+
+## WO-10 (Fix #3 + ADR-002): Unified DAG Wave Harness, `.factory/coms/` Bus, Static-Prefix KV Cache & Budget Sign-Off
+Verified via `tests/test_wo10_dag_harness_cache_budget.py` (`43 passed` across full suite) on 2026-12-06:
+- **SHA-Cached AST Symbol Slicing (`app/context_pack.py`):** Caches AST symbol spans by `(repo_url, head_sha)` and collapses unrelated large functions to 1-line stubs (>65% context reduction on multi-function files).
+- **Cross-Node KV-Cache Invariance:** Places `[Harness Contract + AST Signature Map + Ticket Spec]` at token 0 (`prefix_hash` identical across all subtasks and `tier_review`), fixing cross-subtask prefix cache invalidation.
+- **Parallel Child-Worktree DAG + `.factory/coms/` + `Go` / `Go --auto`:** Topological waves execute disjoint-file `module_impl` subtasks concurrently in isolated child worktrees (`workspaces/{id}__nodes/{node_id}`), record handoffs in `.factory/coms/`, run optional Stronger-Tier Review (`review_model`), and honor `step_gated` (`Go`) vs `lights_out` (`Go --auto`) budget sign-off.

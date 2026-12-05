@@ -31,3 +31,4 @@
 {"t": "2026-12-05T14:59:53+08:00", "kind": "fix", "text": "Security hardening: strip secrets from pytest subprocess env in verify_diff_locally and enforce ALLOWED_REPOS allowlist in ProductPolicy + open_github_pr"}
 {"t": "2026-12-05T14:59:53+08:00", "kind": "commit", "text": "WO-4: strip secrets from pytest subprocess env and enforce ALLOWED_REPOS allowlist", "sha": "0d4eff5", "files": 5, "plus": 64, "minus": 2}
 {"t": "2026-12-05T15:08:27+08:00", "kind": "win", "text": "WO-3+4+5: Dark Factory promoted to cook-oredi prod (rev cook-oredi-00002-gwq) with 24 passing tests and hardened security"}
+{"t": "2026-12-05T15:08:27+08:00", "kind": "commit", "text": "WO-3+4: verified, hardened, and promoted to cook-oredi prod", "sha": "fef4423", "files": 3, "plus": 44, "minus": 0}

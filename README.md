@@ -59,6 +59,16 @@ Built end-to-end on 5 Dec 2026 with Antigravity using our own **Plan → Build (
 - **WO-2 (Voice to ticket):** `gemini-4-hydrogen` audio/text structured intake verified locally (**25.47 s · 2,580 tokens**) and on staging (`15 passed`).
 - **WO-3 + WO-4 (Dark Factory):** Auto-cook builder, independent `git apply` + `pytest`, `gemini-decision-1` (**1.88 s**), same-sandbox auto-retry, **Factory Rules** control panel (`app/policy.py`), `Tapau!` PR / `.patch` delivery, and read-only recorded demos (`22 passed`).
 
+## Post-Hackathon Evolution: Platform-Agnostic Dark Software Factory (WO-6 → WO-10)
+
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`DESIGN.md`](DESIGN.md) for full details (`43 passed` tests):
+
+- **ADR-001 Hexagonal Ports & Adapters (`app/ports.py`, `app/adapters/`):** Zero vendor lock-in. Switch live between **Gemini** (`gemini-3.8-flash` / `gemini-4-hydrogen` / `gemini-decision-1`) and **OpenAI-Compatible** (`/v1/chat/completions` — DeepSeek, OpenAI, Ollama, vLLM), and between **Cloud Sandbox Sync** (`antigravity-preview-09-2026` + binary `environments.files.download`) and **Local Git Worktree CLI** (`pi`, `claude -p`, `codex`, `aider`) with secrets stripped from subprocess environments.
+- **Zero `diff-in-JSON` + Isolated Git Worktrees (`app/worktree.py`):** Workers emit compact `WorkerReceipt` JSON; host `GitWorktreeManager` validates `allowed_write_files` boundaries (`ScopeViolationError`) and computes deterministic `git diff HEAD`.
+- **ADR-002 SHA-Cached AST Symbol Slicing & KV-Prefix Caching (`app/context_pack.py`):** Indexes Python AST `lineno..end_lineno` spans per commit SHA, collapses unrelated functions to 1-line stubs, and places `[Harness Contract + AST Signature Map + Ticket Spec]` at token 0 (`prefix_hash`) for cross-node KV-cache reuse.
+- **Parallel Wave DAG, `.factory/coms/` Bus & Upfront Budget Sign-Off (`app/coms.py`, `app/dag_runner.py`):** Topological wave scheduler executes independent `module_impl` subtasks concurrently in isolated child worktrees (`workspaces/{id}__nodes/{node_id}`), writes immutable `.factory/coms/*.json` handoffs, supports `Go` (step-gated) vs `Go --auto` (lights-out) budget approval, and runs Stronger-Tier Code Review (`review_model`) before final rubric grading.
+- **Precision Workbench UI (`static/index.html`):** Collapsible split workbench with Pipeline Transit Track, dedicated `Diff & Replay` zero-token live `pytest -vv` runner, paired tool-call traces, and light/dark surfaces.
+
 ## Run Locally
 
 ```bash

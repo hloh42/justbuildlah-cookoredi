@@ -1,4 +1,4 @@
-"""Pydantic domain models for Cook Oredi tickets."""
+"""Pydantic domain models for Cook Oredi Glass-Box Dark Factory."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 class TicketState(str, Enum):
     draft = "draft"
     planned = "planned"
+    queued = "queued"
     building = "building"
     checking = "checking"
     passed = "passed"
@@ -42,6 +43,53 @@ class CriterionScore(BaseModel):
     passed: bool
 
 
+class TokenBreakdown(BaseModel):
+    input_tokens: int = 0
+    output_tokens: int = 0
+    thought_tokens: int = 0
+    cached_tokens: int = 0
+    tool_use_tokens: int = 0
+    total_tokens: int = 0
+    estimated_usd: float = 0.0
+
+
+class StepTrace(BaseModel):
+    index: int
+    kind: Literal[
+        "thought",
+        "tool_call",
+        "tool_result",
+        "code_exec",
+        "code_result",
+        "local_cmd",
+        "gate",
+        "model_output",
+    ]
+    name: str
+    summary: str
+    detail: str = ""
+    is_error: bool = False
+    duration_ms: int | None = None
+
+
+class AgentSpan(BaseModel):
+    span_id: str
+    stage: Literal["intake", "builder", "holdout_qa", "verifier", "checker", "delivery"]
+    title: str
+    model: str
+    status: Literal["pending", "running", "completed", "failed", "skipped"] = "pending"
+    interaction_id: str | None = None
+    environment_id: str | None = None
+    started_at: float | None = None
+    elapsed_s: float | None = None
+    system_prompt: str = ""
+    context_preview: str = ""
+    context_files: list[str] = Field(default_factory=list)
+    raw_output: str = ""
+    tokens: TokenBreakdown = Field(default_factory=TokenBreakdown)
+    steps: list[StepTrace] = Field(default_factory=list)
+
+
 class Ticket(BaseModel):
     id: str
     title: str
@@ -54,6 +102,17 @@ class Ticket(BaseModel):
     repo_url: str = "https://github.com/hloh42/cook-oredi-demo-target"
     auto_cook: bool = True
     sabotage_c3: bool = False
+    complexity_tier: str | None = None
+    subtasks: list[dict] = Field(default_factory=list)
+    subtask_index: int = 0
+    wave_index: int = 0
+    active_wave_runs: dict[str, str] = Field(default_factory=dict)
+    budget_proposal: dict | None = None
+    lights_out: bool = False
+    prefix_hash: str | None = None
+    review_passed: bool | None = None
+    plan_approved: bool | None = None
+    created_at: float = Field(default_factory=lambda: datetime.now(timezone.utc).timestamp())
     attempt: int = 0
     interaction_id: str | None = None
     environment_id: str | None = None
@@ -66,7 +125,9 @@ class Ticket(BaseModel):
     test_exit_code: int | None = None
     test_output: str | None = None
     red_then_green: bool | None = None
+    holdout_passed: bool | None = None
     scores: list[CriterionScore] = Field(default_factory=list)
+    spans: list[AgentSpan] = Field(default_factory=list)
     failure_reason: str | None = None
     pr_url: str | None = None
     pr_number: int | None = None

@@ -1,846 +1,2340 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cook Oredi? — Dark Software Factory</title>
+  <meta name="color-scheme" content="dark light" />
+  <title>Cook Oredi? — Autonomous Software Factory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #f9fafb;
-      --surface: #ffffff;
-      --subtle: #f3f4f6;
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.14);
+    :root,
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0c0e12;
+      --bg-rail: #11141b;
+      --bg-elevated: #171b24;
+      --bg-hover: #1c212c;
+      --bg-code: #080a0e;
+
+      --ink: #eef2f6;
+      --ink-secondary: #9aa5b4;
+      --ink-muted: #687385;
+
+      --line: rgba(226, 232, 240, 0.08);
+      --line-strong: rgba(226, 232, 240, 0.16);
+
+      --accent: #d97706;
+      --accent-bright: #f59e0b;
+      --accent-ink: #ffffff;
+      --accent-tint: rgba(245, 158, 11, 0.11);
+
+      --ok: #34d399;
+      --ok-tint: rgba(52, 211, 153, 0.12);
+      --err: #f87171;
+      --err-tint: rgba(248, 113, 113, 0.12);
+      --warn: #fbbf24;
+      --info: #60a5fa;
+
+      --scrollbar-thumb: #333c4d;
+      --scrollbar-track: #0c0e12;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #fcfcfd;
+      --bg-rail: #f3f5f8;
+      --bg-elevated: #ffffff;
+      --bg-hover: #eaeef4;
+      --bg-code: #0f131a;
+
       --ink: #0f172a;
-      --muted: #64748b;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+
+      --line: rgba(15, 23, 42, 0.09);
+      --line-strong: rgba(15, 23, 42, 0.18);
+
       --accent: #b45309;
-      --accent-soft: #fef3c7;
-      --pass: #059669;
-      --pass-soft: #ecfdf5;
-      --fail: #dc2626;
-      --fail-soft: #fef2f2;
-      --shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.06);
-      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --accent-bright: #d97706;
+      --accent-ink: #ffffff;
+      --accent-tint: rgba(180, 83, 9, 0.09);
+
+      --ok: #059669;
+      --ok-tint: rgba(5, 150, 105, 0.10);
+      --err: #dc2626;
+      --err-tint: rgba(220, 38, 38, 0.09);
+      --warn: #b45309;
+      --info: #2563eb;
+
+      --scrollbar-thumb: #94a3b8;
+      --scrollbar-track: #f1f5f9;
+    }
+
+    :root {
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      accent-color: var(--accent-bright);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    ::selection {
+      background: rgba(245, 158, 11, 0.28);
+      color: var(--ink);
     }
 
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+
     body {
       min-height: 100svh;
-      background: var(--bg);
+      background: var(--bg-canvas);
       color: var(--ink);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.5;
+      caret-color: var(--accent-bright);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      letter-spacing: 0.005em;
       -webkit-font-smoothing: antialiased;
     }
 
-    .shell {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 20px 56px;
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 2px;
     }
 
-    /* Asymmetric Editorial Topbar */
-    .topbar {
+    svg.ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    /* App Workbench Topology: Collapsible Left Rail + Full-Height Inspector */
+    .workbench {
+      display: grid;
+      grid-template-columns: 308px minmax(0, 1fr);
+      min-height: 100svh;
+    }
+    .workbench.rail-collapsed {
+      grid-template-columns: 0px minmax(0, 1fr);
+    }
+    .workbench.rail-collapsed > .rail {
+      overflow: hidden;
+      border-right: none;
+      visibility: hidden;
+    }
+
+    @media (max-width: 880px) {
+      .workbench,
+      .workbench.rail-collapsed {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .workbench.rail-collapsed > .rail {
+        visibility: visible;
+      }
+      .rail {
+        border-right: none !important;
+        border-bottom: 1px solid var(--line);
+      }
+      #toggle-rail-btn { display: none; }
+    }
+
+    /* Left Rail */
+    .rail {
+      background: var(--bg-rail);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .rail-top {
+      height: 52px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+      gap: 8px;
     }
-    .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-    .brand h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-    }
-    .brand-tag {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--muted);
-      letter-spacing: 0.01em;
-    }
-
-    .top-actions { display: flex; align-items: center; gap: 10px; }
-
-    .lock-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.2s var(--spring), border-color 0.2s ease;
-    }
-    .lock-btn:hover { border-color: var(--ink); }
-    .lock-btn.ok { color: var(--pass); border-color: rgba(5, 150, 105, 0.35); background: var(--pass-soft); }
-    .lock-btn.err { color: var(--fail); border-color: rgba(220, 38, 38, 0.35); background: var(--fail-soft); }
-
-    /* Passcode Drawer */
-    .drawer {
+    .brand-lockup {
       display: flex;
-      gap: 10px;
-      max-width: 420px;
-      margin-left: auto;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 8px;
-      box-shadow: var(--shadow);
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-name {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .brand-mark {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+    .rail-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    /* Main Asymmetric Bento Grid */
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-    @media (min-width: 860px) {
-      .layout {
-        grid-template-columns: 1.3fr 0.7fr;
-        gap: 32px;
-      }
+    .passcode-bar {
+      padding: 10px 16px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
 
-    /* Primary Gallery Surface */
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 28px;
-      box-shadow: var(--shadow);
+    /* Composer inside Rail */
+    .composer {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 10px;
     }
-    @media (max-width: 600px) {
-      .panel { padding: 20px; border-radius: 22px; gap: 20px; }
+    .composer textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      color: var(--ink);
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+    @media (pointer: coarse) {
+      .composer textarea,
+      input[type="text"],
+      input[type="password"] {
+        font-size: 1rem;
+      }
+    }
+    .composer textarea::placeholder { color: var(--ink-muted); }
+
+    .composer-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .panel-label {
-      font-size: 0.72rem;
+    details.opts-disclosure > summary {
+      list-style: none;
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+    details.opts-disclosure > summary::-webkit-details-marker { display: none; }
+    .opts-panel {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Run Queue List */
+    .queue-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .queue-head {
+      padding: 14px 16px 8px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .queue-head h2 {
+      margin: 0;
+      font-size: 0.8125rem;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
+      color: var(--ink-secondary);
+    }
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .run-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 16px;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background-color 150ms ease;
+    }
+    .run-item:hover { background: var(--bg-hover); }
+    .run-item.active { background: var(--bg-elevated); }
+    .run-item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .run-item-title {
+      font-size: 0.825rem;
+      font-weight: 500;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .run-item.active .run-item-title { font-weight: 600; }
+    .run-item-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      gap: 8px;
     }
 
-    /* Segmented Controls */
-    .seg-row {
+    /* Controls & Buttons (Consistent Vocabulary) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--ink-muted);
+    }
+    .btn:disabled { opacity: 0.48; cursor: wait; }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink-secondary);
+      padding: 0 8px;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: transparent;
+      color: var(--ink);
+    }
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink-secondary);
+    }
+    .btn-icon:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--ink);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-bright);
+      border-color: var(--accent-bright);
+    }
+
+    .btn-danger {
+      color: var(--err);
+      border-color: rgba(248, 113, 113, 0.35);
+      background: var(--err-tint);
+    }
+    .btn.recording {
+      background: var(--err);
+      border-color: var(--err);
+      color: #ffffff;
+    }
+
+    /* Status Dots */
+    @keyframes pulseState {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+    .dot-inline { margin-top: 0; }
+    .dot.ok, .dot.completed { background: var(--ok); }
+    .dot.warn, .dot.running { background: var(--accent-bright); animation: pulseState 1.4s ease-in-out infinite; }
+    .dot.err, .dot.failed { background: var(--err); }
+    .dot.pending, .dot.skipped { background: transparent; border: 1.5px solid var(--ink-muted); }
+
+    /* Main Inspector */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-canvas);
+    }
+
+    .inspector-bar {
+      min-height: 52px;
+      padding: 8px 24px;
+      border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
-    .seg {
-      display: inline-flex;
-      background: var(--subtle);
-      padding: 4px;
-      border-radius: 999px;
-      gap: 2px;
-    }
-    .seg button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 0.2s var(--spring), color 0.2s ease;
-    }
-    .seg button.active {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-    }
-
-    /* Verdict Block */
-    .verdict-head { display: flex; flex-direction: column; gap: 6px; }
-    .status-line {
-      display: inline-flex;
+    .inspector-bar-left {
+      display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 1.55rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.2;
+      gap: 10px;
+      min-width: 0;
     }
-    .status-line.ok { color: var(--pass); }
-    .status-line.err { color: var(--fail); }
-    .status-line.warn { color: var(--accent); }
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      background: currentColor;
-      flex-shrink: 0;
-    }
-    .meta-line {
-      font-size: 0.84rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .order-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-    }
-
-    /* Flat Calibrated Criteria Rows (Zero Nested Cards) */
-    .crit-list {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      padding: 20px 0;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-    .crit { display: flex; flex-direction: column; gap: 8px; }
-    .crit-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 16px;
-    }
-    .crit-text { font-size: 0.92rem; color: #1e293b; }
-    .crit-num { color: var(--muted); font-weight: 600; margin-right: 6px; }
-    .crit-pct {
-      font-size: 0.92rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
+    .pipeline-route {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .crit-pct.ok { color: var(--pass); }
-    .crit-pct.err { color: var(--fail); }
-    .track {
-      width: 100%;
-      height: 5px;
-      background: var(--subtle);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.5s var(--spring);
-    }
-    .fill.ok { background: var(--pass); }
-    .fill.err { background: var(--fail); }
-
-    /* Buttons & Inputs */
-    .btn-row { display: flex; gap: 10px; align-items: center; }
-    .btn {
-      flex: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 46px;
-      padding: 11px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      user-select: none;
-      touch-action: manipulation;
-      transition: transform 0.18s var(--spring), background 0.18s ease, border-color 0.18s ease;
-    }
-    .btn:active { transform: scale(0.985); }
-    .btn:hover { border-color: var(--ink); }
-    .btn-ink { background: var(--ink); border-color: var(--ink); color: #fff; }
-    .btn-ink:hover { background: #1e293b; }
-    .btn-pass { background: var(--pass); border-color: var(--pass); color: #fff; }
-    .btn-pass:hover { background: #047857; }
-    .btn-voice {
-      width: 100%;
-      min-height: 82px;
-      border-radius: 20px;
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #fff;
-      flex-direction: column;
-      gap: 2px;
-      font-size: 1.05rem;
-    }
-    .btn-voice.recording { background: var(--fail); border-color: var(--fail); }
-    .btn-sub { font-size: 0.76rem; font-weight: 400; opacity: 0.72; }
-
-    input[type="password"], input[type="text"], input[type="number"], textarea {
-      width: 100%;
-      background: var(--bg);
-      color: var(--ink);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      font-family: inherit;
-      transition: border-color 0.15s ease;
-    }
-    input:focus, textarea:focus { outline: none; border-color: var(--ink); background: var(--surface); }
-    input[type="range"] { width: 100%; accent-color: var(--ink); }
-
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field-head { display: flex; justify-content: space-between; align-items: center; }
-    .field label { font-size: 0.8rem; font-weight: 600; color: var(--ink); }
-
-    label.check {
+    .inspector-actions {
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-size: 0.83rem;
-      color: var(--muted);
-      cursor: pointer;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    label.check input { width: 15px; height: 15px; accent-color: var(--ink); }
 
-    details summary {
-      cursor: pointer;
-      color: var(--muted);
-      font-size: 0.8rem;
+    /* Active Live Strip */
+    .live-strip {
+      padding: 9px 24px;
+      background: var(--accent-tint);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.8125rem;
+    }
+
+    /* Run Header + Signature Pipeline Transit Track */
+    .run-hero {
+      padding: 22px 28px 0;
+      max-width: 1120px;
+      width: 100%;
+    }
+    .run-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .run-title {
+      margin: 0;
+      font-size: 1.1875rem;
       font-weight: 600;
-      list-style: none;
+      letter-spacing: -0.022em;
+      text-wrap: balance;
+    }
+    .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-    }
-    details summary::-webkit-details-marker { display: none; }
-    pre {
-      background: #0f172a;
-      color: #e2e8f0;
-      border-radius: 14px;
-      padding: 14px;
-      overflow-x: auto;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.74rem;
-      margin: 10px 0 0;
-      max-height: 220px;
-    }
-    .timeline {
-      margin-top: 10px;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 6px;
       font-size: 0.78rem;
-      color: var(--muted);
+      font-weight: 600;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+    }
+    .status-badge.ok { color: var(--ok); background: var(--ok-tint); border-color: rgba(52, 211, 153, 0.28); }
+    .status-badge.err { color: var(--err); background: var(--err-tint); border-color: rgba(248, 113, 113, 0.28); }
+    .status-badge.warn { color: var(--accent-bright); background: var(--accent-tint); border-color: rgba(245, 158, 11, 0.28); }
+
+    .notice-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.30);
+      background: var(--err-tint);
+      color: var(--ink);
+      font-size: 0.825rem;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+
+    /* Signature Move: Horizontal Pipeline Transit Track */
+    .transit-track {
+      margin-top: 20px;
+      padding: 12px 0 18px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 0;
+      overflow-x: auto;
+    }
+    .station {
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 6px 12px 6px 0;
+      text-align: left;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
-    .err-msg { font-size: 0.83rem; font-weight: 600; color: var(--fail); }
-    .ok-msg { font-size: 0.83rem; font-weight: 600; color: var(--pass); }
-    .hidden { display: none !important; }
-    svg { flex-shrink: 0; }
+    .station::before {
+      content: "";
+      position: absolute;
+      top: 11px;
+      left: 14px;
+      right: 0;
+      height: 1px;
+      background: var(--line-strong);
+      z-index: 0;
+    }
+    .station:last-child::before { display: none; }
+    .station-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+    .station-node {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--bg-canvas);
+      border: 2px solid var(--ink-muted);
+      flex-shrink: 0;
+      transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+    .station.completed .station-node { background: var(--ok); border-color: var(--ok); }
+    .station.running .station-node { background: var(--accent-bright); border-color: var(--accent-bright); animation: pulseState 1.4s ease-in-out infinite; }
+    .station.failed .station-node { background: var(--err); border-color: var(--err); }
+    .station.selected .station-node { transform: scale(1.25); box-shadow: 0 0 0 3px var(--accent-tint); }
+    .station-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg-canvas);
+      padding-right: 8px;
+    }
+    .station.pending .station-name,
+    .station.skipped .station-name { color: var(--ink-muted); font-weight: 500; }
+    .station-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-right: 10px;
+    }
+    .station:hover .station-name { color: var(--accent-bright); }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; animation: none !important; }
+    /* Underline View Tabs */
+    .view-tabs {
+      padding: 0 28px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 22px;
+      overflow-x: auto;
+    }
+    .tab-link {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 2px;
+      font-family: inherit;
+      font-size: 0.825rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+    .tab-link:hover { color: var(--ink); }
+    .tab-link.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--accent-bright);
+    }
+
+    /* View Content Body */
+    .view-body {
+      padding: 24px 28px 56px;
+      max-width: 1120px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-block + .section-block {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    /* Flat Proof Strip */
+    .proof-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      padding: 4px 0 4px;
+      gap: 16px;
+    }
+    .proof-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .proof-label { font-size: 0.76rem; color: var(--ink-secondary); }
+    .proof-val {
+      font-family: var(--font-mono);
+      font-size: 0.825rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .proof-val.ok { color: var(--ok); }
+    .proof-val.err { color: var(--err); }
+
+    /* Acceptance Criteria Rows (Clean Typography, Zero Cartoon Progress Bars) */
+    .criteria-rows {
+      display: flex;
+      flex-direction: column;
+    }
+    .crit-item {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .crit-item:last-child { border-bottom: none; }
+    .crit-copy {
+      max-width: 72ch;
+      text-wrap: pretty;
+      color: var(--ink);
+    }
+    .crit-score {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .crit-score.ok { color: var(--ok); }
+    .crit-score.err { color: var(--err); }
+
+    /* Responsive DAG & Ledger Tables (modern-web-guidance: responsive-table) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    table.dag-table,
+    table.ledger {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.dag-table {
+      --label-2: "Wave & Role";
+      --label-3: "Model";
+      --label-4: "Scope";
+      --label-5: "Est Cost";
+    }
+    table.dag-table thead,
+    table.ledger thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--bg-rail);
+    }
+    table.dag-table th,
+    table.dag-table td,
+    table.ledger th,
+    table.ledger td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    table.dag-table tr:last-child th,
+    table.dag-table tr:last-child td,
+    table.ledger tr:last-child td { border-bottom: none; }
+    table.dag-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--bg-canvas);
+      font-weight: 600;
+    }
+    table.ledger th:nth-child(n+3),
+    table.ledger td:nth-child(n+3) { text-align: right; }
+    table.ledger tr.total-row td { font-weight: 600; background: var(--bg-rail); }
+
+    @container (width < 600px) {
+      table.dag-table, table.dag-table thead, table.dag-table tbody, table.dag-table tr, table.dag-table th, table.dag-table td {
+        display: block;
+        white-space: normal;
+      }
+      table.dag-table thead { display: none; }
+      table.dag-table tr { border-bottom: 1px solid var(--line); padding: 4px 0; }
+      table.dag-table tbody th { position: static; background: var(--bg-rail); }
+      table.dag-table td:nth-child(2)::before { content: var(--label-2) ": "; color: var(--ink-muted); }
+      table.dag-table td:nth-child(3)::before { content: var(--label-3) ": "; color: var(--ink-muted); }
+      table.dag-table td:nth-child(4)::before { content: var(--label-4) ": "; color: var(--ink-muted); }
+      table.dag-table td:nth-child(5)::before { content: var(--label-5) ": "; color: var(--ink-muted); }
+    }
+
+    .signoff-strip {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      background: var(--accent-tint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Flat Trace Rows (Hairlines Instead of Card Soup) */
+    .trace-list {
+      border-top: 1px solid var(--line);
+    }
+    details.trace-row {
+      border-bottom: 1px solid var(--line);
+    }
+    details.trace-row > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 4px;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    details.trace-row > summary:hover { background: var(--bg-rail); }
+    details.trace-row > summary::-webkit-details-marker { display: none; }
+    details.trace-row > summary::before {
+      content: "";
+      inline-size: 0.85em;
+      block-size: 0.85em;
+      flex-shrink: 0;
+      background-color: var(--ink-muted);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: -90deg;
+      transition: rotate 150ms ease;
+    }
+    details.trace-row[open] > summary::before { rotate: 0deg; }
+    .trace-detail {
+      padding: 6px 0 14px 22px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+    .tag.thought { color: #c084fc; }
+    .tag.tool_call, .tag.code_exec, .tag.local_cmd { color: var(--info); }
+    .tag.gate { color: var(--accent-bright); }
+
+    /* Code & Diff Surfaces */
+    .diff-view,
+    pre.code-box {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg-code);
+      color: #dbe2ec;
+      color-scheme: dark;
+      font-family: var(--font-mono);
+      font-size: 0.775rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    pre.code-box {
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .diff-ln { display: block; padding: 1px 10px; margin: 0 -10px; border-radius: 3px; }
+    .diff-add { color: #4ade80; background: rgba(34, 197, 94, 0.11); }
+    .diff-del { color: #f87171; background: rgba(239, 68, 68, 0.11); }
+    .diff-hdr { color: #60a5fa; font-weight: 500; padding-top: 4px; }
+
+    /* Forms & Light-Dismiss Settings Sheet */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.775rem; font-weight: 500; color: var(--ink-secondary); }
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 0.825rem;
+    }
+    textarea { resize: vertical; }
+    textarea.mono-area { font-family: var(--font-mono); font-size: 0.77rem; line-height: 1.45; }
+    label.check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; cursor: pointer; }
+    .field-hint { font-size: 0.73rem; color: var(--ink-muted); }
+    .msg-err { color: var(--err); font-size: 0.8rem; font-weight: 500; }
+    .msg-ok { color: var(--ok); font-size: 0.8rem; font-weight: 500; }
+
+    fieldset.provider-fieldset {
+      margin: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    fieldset.provider-fieldset > legend {
+      padding: 0 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .radio-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    label.radio-pill {
+      flex: 1 1 180px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elevated);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    label.radio-pill:has(:checked) {
+      border-color: var(--accent-bright);
+      background: var(--accent-tint);
+    }
+
+    dialog#studio-dialog {
+      width: min(880px, 94vw);
+      max-height: 88svh;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    dialog#studio-dialog::backdrop {
+      background: rgba(5, 7, 11, 0.65);
+      backdrop-filter: blur(2px);
+    }
+    .studio-wrap { display: flex; flex-direction: column; max-height: 88svh; }
+    .studio-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .studio-tabs {
+      display: flex;
+      gap: 18px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-rail);
+      overflow-x: auto;
+    }
+    .studio-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+    .studio-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .file-checklist {
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-rail);
+    }
+    .studio-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-rail);
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <!-- Asymmetric Masthead -->
-    <header class="topbar">
-      <div class="brand">
-        <h1>Cook Oredi?</h1>
-        <span class="brand-tag">Dark Software Factory · Calibrated Verification</span>
-      </div>
-      <div class="top-actions">
-        <button id="passcode-toggle" class="lock-btn" type="button" aria-expanded="false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <span id="passcode-label">Passcode</span>
-        </button>
-      </div>
-    </header>
-
-    <div id="passcode-drawer" class="drawer hidden">
-      <input id="passcode-input" type="password" placeholder="Kitchen passcode" autocomplete="off" />
-      <button id="passcode-btn" class="btn btn-ink" style="flex:0 0 auto; min-height:40px; padding:0 16px;" type="button">Unlock</button>
-    </div>
-
-    <!-- Main Asymmetric Workspace: Left = 5-Second Eval Card, Right = Order & Factory Rules -->
-    <main class="layout">
-      <!-- LEFT: EVAL SURFACE -->
-      <section class="panel" aria-label="Eval Card" aria-live="polite">
-        <div class="seg-row">
-          <span class="panel-label">Independent Eval</span>
-          <div class="seg" role="tablist" aria-label="Switch run">
-            <button id="chip-live" class="hidden" type="button">Live</button>
-            <button id="chip-pass" class="active" type="button">Recorded PASS</button>
-            <button id="chip-fail" type="button">Recorded FAIL</button>
-          </div>
+  <div id="workbench" class="workbench">
+    <!-- PERSISTENT LEFT RAIL: COMPOSER + RUN QUEUE -->
+    <aside class="rail" aria-label="Dispatch and Run Queue">
+      <div class="rail-top">
+        <div class="brand-lockup">
+          <span class="brand-name">Dark Factory</span>
+          <span class="brand-mark">Cook Oredi?</span>
         </div>
-
-        <div class="verdict-head">
-          <div id="verdict-main" class="status-line ok">
-            <span class="dot"></span>
-            <span id="verdict-text">Cook oredi — ready to ship</span>
-          </div>
-          <div id="meta-line" class="meta-line"></div>
-        </div>
-
-        <div id="ticket-title" class="order-title"></div>
-
-        <div id="criteria-view" class="crit-list"></div>
-
-        <div id="planned-actions" class="btn-row hidden">
-          <button id="approve-btn" class="btn btn-ink" type="button">Ok, cook!</button>
-        </div>
-
-        <div id="pass-actions" class="btn-row hidden">
-          <button id="accept-btn" class="btn btn-pass" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Tapau! (Open PR)</span>
+        <div class="rail-tools">
+          <button id="passcode-toggle" class="btn btn-icon" type="button" aria-expanded="false" title="Unlock operator passcode">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </button>
-          <button id="reject-btn" class="btn" type="button">Don't want liao</button>
-        </div>
-
-        <div id="pr-actions" class="btn-row hidden">
-          <a id="pr-link" class="btn btn-pass hidden" target="_blank" rel="noopener">Open GitHub PR</a>
-          <a id="patch-link" class="btn" target="_blank" rel="noopener">Download .patch</a>
-        </div>
-
-        <details id="evidence-details" class="hidden">
-          <summary>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            <span>Tech log (pytest, diff, timeline)</span>
-          </summary>
-          <pre id="test-out-pre"></pre>
-          <pre id="diff-pre"></pre>
-          <div id="ticket-timeline" class="timeline"></div>
-        </details>
-      </section>
-
-      <!-- RIGHT: DARK FACTORY CONTROL SURFACE (Order + Factory Rules) -->
-      <aside class="panel" aria-label="Factory Controls">
-        <div class="seg-row">
-          <span class="panel-label">Dark Factory</span>
-          <div class="seg" role="tablist" aria-label="Control mode">
-            <button id="tab-rules" class="active" type="button">Factory Rules</button>
-            <button id="tab-order" type="button">New Order</button>
-          </div>
-        </div>
-
-        <!-- FACTORY RULES (Default on right so Product Owner sees & shapes autonomy immediately) -->
-        <div id="view-rules" style="display:flex; flex-direction:column; gap:16px;">
-          <div class="meta-line">Set once — governs every autonomous build, check, and retry loop without owner intervention.</div>
-
-          <div class="field">
-            <label for="policy-focus">Product Focus (North Star)</label>
-            <textarea id="policy-focus" rows="3" maxlength="600"></textarea>
-          </div>
-
-          <div class="field">
-            <label for="policy-rules">Must-Follow Rules</label>
-            <textarea id="policy-rules" rows="3" maxlength="600"></textarea>
-          </div>
-
-          <div class="btn-row" style="align-items:flex-end;">
-            <div class="field" style="flex:1;">
-              <div class="field-head">
-                <label for="policy-bar">Pass Bar</label>
-                <span id="policy-bar-val" class="crit-pct ok">80%</span>
-              </div>
-              <input id="policy-bar" type="range" min="50" max="95" step="5" value="80" />
-            </div>
-            <div class="field" style="flex:0 0 96px;">
-              <label for="policy-retries">Auto-Retries</label>
-              <input id="policy-retries" type="number" min="0" max="3" value="1" />
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="policy-repo">Target Repo URL</label>
-            <input id="policy-repo" type="text" />
-          </div>
-
-          <button id="save-policy-btn" class="btn btn-ink" type="button">Save Factory Rules</button>
-          <div id="policy-status" class="meta-line"></div>
-        </div>
-
-        <!-- NEW ORDER -->
-        <div id="view-order" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
-          <button id="record-btn" class="btn btn-voice" type="button">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-            <span id="record-label">Order lah</span>
-            <span id="record-sub" class="btn-sub">Hold to talk</span>
+          <button id="theme-toggle-btn" class="btn btn-icon" type="button" title="Switch light / dark surface">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           </button>
+          <button id="open-studio-btn" class="btn btn-icon" type="button" title="Factory settings">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
 
-          <div class="btn-row">
-            <label class="btn" for="audio-upload">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>Upload</span>
+      <div id="passcode-drawer" class="passcode-bar hidden">
+        <input id="passcode-input" type="password" placeholder="Enter operator passcode" autocomplete="current-password" />
+        <button id="passcode-btn" class="btn btn-primary" type="button">Unlock</button>
+      </div>
+
+      <div class="composer">
+        <label for="text-order" class="hidden">Feature specification</label>
+        <textarea id="text-order" rows="3" maxlength="1000" placeholder="Describe a feature or bugfix to plan, build, and verify…"></textarea>
+        <div class="composer-foot">
+          <div style="display:flex; align-items:center; gap:2px;">
+            <button id="sample-btn" class="btn btn-ghost" type="button" title="Run realistic Singapore PayNow sample spec">Sample</button>
+            <button id="record-btn" class="btn btn-ghost" type="button" title="Order lah · Hold to talk">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
+              <span id="record-label">Voice</span>
+              <span id="record-sub" class="hidden">Order lah · Hold to talk</span>
+            </button>
+            <label class="btn btn-ghost" for="audio-upload" title="Upload audio spec">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <input id="audio-upload" type="file" accept="audio/*" hidden />
             </label>
-            <button id="sample-btn" class="btn" type="button">Sample order</button>
+          </div>
+          <button id="send-text-btn" class="btn btn-primary" type="button">Dispatch</button>
+        </div>
+
+        <details class="opts-disclosure">
+          <summary>
+            <svg class="ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            <span>Run options</span>
+            <span id="passcode-label" class="mono" style="margin-left:auto; font-size:0.7rem; color:var(--ink-muted);">Locked</span>
+          </summary>
+          <div class="opts-panel">
+            <label class="check"><input id="auto-cook-toggle" type="checkbox" checked /><span>Auto-start build after planning</span></label>
+            <label class="check"><input id="sabotage-toggle" type="checkbox" /><span>Simulate missing Criterion 3 (test refusal)</span></label>
+          </div>
+        </details>
+
+        <div id="order-error" class="msg-err hidden" role="alert"></div>
+      </div>
+
+      <div class="queue-wrap">
+        <div class="queue-head">
+          <h2>Runs</h2>
+          <span id="telemetry-line" class="mono" style="font-size:0.72rem; color:var(--ink-muted);">$0.00 / $50</span>
+        </div>
+        <div id="run-queue-list" class="queue-list"></div>
+      </div>
+    </aside>
+
+    <!-- MAIN INSPECTOR PANE -->
+    <main class="inspector">
+      <header class="inspector-bar">
+        <div class="inspector-bar-left">
+          <button id="toggle-rail-btn" class="btn btn-icon" type="button" title="Toggle run queue sidebar">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+          <span id="active-models-summary" class="pipeline-route"></span>
+        </div>
+
+        <div class="inspector-actions">
+          <div id="planned-actions" class="hidden" style="display:inline-flex; gap:8px;">
+            <button id="approve-btn" class="btn btn-primary" type="button">Start Build</button>
+          </div>
+          <div id="pass-actions" class="hidden" style="display:inline-flex; gap:8px;">
+            <button id="reject-btn" class="btn btn-ghost" type="button">Discard</button>
+            <button id="accept-btn" class="btn btn-primary" type="button">Ship PR</button>
+          </div>
+          <div id="pr-actions" class="hidden" style="display:inline-flex; gap:8px;">
+            <a id="patch-link" class="btn" target="_blank" rel="noopener">Download .patch</a>
+            <a id="pr-link" class="btn btn-primary hidden" target="_blank" rel="noopener">Open GitHub PR</a>
+          </div>
+        </div>
+      </header>
+
+      <div id="live-banner" class="live-strip hidden" role="status" aria-live="polite">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="dot dot-inline warn"></span>
+          <span id="live-banner-text">Dispatching run…</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="live-banner-timer" class="mono" style="font-size:0.78rem;">0.0s</span>
+          <button id="stop-run-btn" class="btn btn-danger" type="button">Stop Run</button>
+        </div>
+      </div>
+
+      <!-- RUN HERO & SIGNATURE PIPELINE TRANSIT TRACK -->
+      <section class="run-hero">
+        <div class="run-title-row">
+          <h1 id="ticket-title" class="run-title">Select or dispatch a run</h1>
+          <div id="verdict-main" class="status-badge ok">
+            <span id="verdict-dot" class="dot dot-inline ok"></span>
+            <span id="verdict-text">Verified</span>
+          </div>
+        </div>
+        <div id="clarify-banner" class="notice-box hidden"></div>
+
+        <nav id="dag-strip" class="transit-track" aria-label="Pipeline stations"></nav>
+      </section>
+
+      <!-- CLEAN UNDERLINE TABS -->
+      <nav class="view-tabs" role="tablist" aria-label="Run inspector views">
+        <button class="tab-link active" data-vtab="overview" type="button">Overview</button>
+        <button class="tab-link" data-vtab="diff" type="button">Diff &amp; Replay</button>
+        <button class="tab-link" data-vtab="trace" type="button">Agent Trace</button>
+        <button class="tab-link" data-vtab="tokens" type="button">Ledger &amp; Coms</button>
+      </nav>
+
+      <!-- TAB 1: CALM OVERVIEW (PROOF STRIP + CRITERIA + UNIFIED DAG TABLE) -->
+      <section id="vtab-overview" class="view-body">
+        <div class="section-block">
+          <div id="gates-grid" class="proof-strip"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2>Acceptance Criteria</h2>
+          </div>
+          <div id="criteria-view" class="criteria-rows"></div>
+        </div>
+
+        <div id="proposal-card" class="section-block hidden">
+          <div class="section-head">
+            <h2 id="dag-section-heading">Execution DAG &amp; Context Budget</h2>
+            <div style="display:flex; gap:12px; align-items:baseline; flex-wrap:wrap;">
+              <span id="prop-prefix-badge" class="mono" style="font-size:0.74rem; color:var(--ink-muted);"></span>
+              <span id="prop-cost-summary" class="mono" style="font-size:0.78rem; font-weight:600;"></span>
+            </div>
           </div>
 
-          <div id="order-error" class="err-msg hidden"></div>
-          <div id="order-feedback" class="meta-line"></div>
+          <div tabindex="0" role="region" aria-labelledby="dag-section-heading" class="table-wrapper">
+            <table class="dag-table">
+              <thead>
+                <tr>
+                  <th>Node</th>
+                  <th>Wave &amp; Role</th>
+                  <th>Model</th>
+                  <th>Scope</th>
+                  <th>Est Cost</th>
+                </tr>
+              </thead>
+              <tbody id="proposal-tbody"></tbody>
+            </table>
+          </div>
 
-          <details>
-            <summary>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-              <span>Write order or test refusal</span>
-            </summary>
-            <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
-              <textarea id="text-order" rows="3" maxlength="1000" placeholder="Describe the outcome you want…"></textarea>
-              <button id="send-text-btn" class="btn btn-ink" type="button">Dispatch to Factory</button>
-              <label class="check">
-                <input id="auto-cook-toggle" type="checkbox" checked />
-                <span>Hands-off auto-cook (uses Factory Rules)</span>
-              </label>
-              <label class="check">
-                <input id="sabotage-toggle" type="checkbox" />
-                <span>Sabotage Criterion 3 (demo checker refusal)</span>
-              </label>
+          <div id="budget-signoff-bar" class="signoff-strip hidden">
+            <span style="font-size:0.8125rem; font-weight:500;">Approve execution budget before workers spawn:</span>
+            <div style="display:flex; gap:8px;">
+              <button id="go-step-btn" class="btn" type="button">Go (Step-Gated)</button>
+              <button id="go-auto-btn" class="btn btn-primary" type="button">Go --auto (Lights-Out)</button>
             </div>
-          </details>
+          </div>
         </div>
-      </aside>
+      </section>
+
+      <!-- TAB 2: DEDICATED DIFF & ZERO-TOKEN PYTEST REPLAY -->
+      <section id="vtab-diff" class="view-body hidden">
+        <div class="section-head">
+          <h2>Unified Patch</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="reverify-btn" class="btn" type="button">
+              <svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Run Live Pytest (-vv)</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="reverify-box" class="hidden" style="margin-bottom:16px; display:flex; flex-direction:column; gap:8px;">
+          <div id="reverify-summary" class="mono" style="font-size:0.8rem;"></div>
+          <pre id="reverify-pre" class="code-box"></pre>
+        </div>
+
+        <pre id="diff-pre" class="diff-view">No diff generated yet.</pre>
+      </section>
+
+      <!-- TAB 3: AGENT TRACE & PAIRED TOOL CALLS -->
+      <section id="vtab-trace" class="view-body hidden">
+        <div id="stage-filter-pills" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px;"></div>
+        <div id="spans-container" style="display:flex; flex-direction:column; gap:16px;"></div>
+      </section>
+
+      <!-- TAB 4: TOKEN LEDGER, .FACTORY/COMS ARTIFACTS & TIMELINE -->
+      <section id="vtab-tokens" class="view-body hidden">
+        <div class="section-block">
+          <div class="section-head">
+            <h2>Token &amp; Cost Ledger</h2>
+          </div>
+          <div class="table-wrapper">
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th>Model</th>
+                  <th>Uncached</th>
+                  <th>Cached</th>
+                  <th>Thought</th>
+                  <th>Total</th>
+                  <th>Est USD</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2>Workspace Handoff Bus (<code>.factory/coms/</code>)</h2>
+            <button id="load-coms-btn" class="btn" type="button">Load Artifacts</button>
+          </div>
+          <pre id="coms-pre" class="code-box">Click "Load Artifacts" to inspect immutable JSON handoffs written to disk.</pre>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2>Event Log</h2>
+          </div>
+          <div id="ticket-timeline" class="mono" style="font-size:0.76rem; color:var(--ink-secondary); display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </section>
     </main>
   </div>
+
+  <!-- LIGHT-DISMISS FACTORY SETTINGS DIALOG -->
+  <dialog id="studio-dialog" closedby="any" aria-labelledby="studio-title">
+    <div class="studio-wrap">
+      <div class="studio-head">
+        <div>
+          <strong id="studio-title" style="font-size:0.95rem;">Factory Settings</strong>
+          <div style="font-size:0.775rem; color:var(--ink-secondary);">Adapters, per-role models, system prompts, repository context, and verification gates.</div>
+        </div>
+        <button id="close-studio-btn" class="btn btn-ghost" type="button">Esc</button>
+      </div>
+
+      <div class="studio-tabs" role="tablist">
+        <button class="tab-link active" data-stab="models" type="button">Models &amp; Adapters</button>
+        <button class="tab-link" data-stab="prompts" type="button">Prompts</button>
+        <button class="tab-link" data-stab="context" type="button">Repo Context</button>
+        <button class="tab-link" data-stab="pipeline" type="button">Gates &amp; Autonomy</button>
+      </div>
+
+      <div class="studio-body">
+        <div id="stab-models" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="studio-grid-2">
+            <fieldset class="provider-fieldset">
+              <legend>LLM &amp; Judge Adapter (ADR-001)</legend>
+              <div class="radio-row">
+                <label class="radio-pill">
+                  <input type="radio" name="llm_provider" value="gemini" checked />
+                  <span>Gemini API</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="llm_provider" value="openai_compatible" />
+                  <span>OpenAI-Compatible</span>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset class="provider-fieldset">
+              <legend>Worker Runtime</legend>
+              <div class="radio-row">
+                <label class="radio-pill">
+                  <input type="radio" name="worker_backend" value="gemini_sandbox" checked />
+                  <span>Cloud Sandbox Sync</span>
+                </label>
+                <label class="radio-pill">
+                  <input type="radio" name="worker_backend" value="local_worktree_cli" />
+                  <span>Local Git Worktree CLI</span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div id="local-cmd-field" class="field hidden">
+            <label for="cfg-local-cmd">Local CLI Agent Command</label>
+            <input id="cfg-local-cmd" name="local_agent_cmd" class="mono" type="text" maxlength="400" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="local-cmd-hint" placeholder="pi --model deepseek-v4-flash --print   or   claude -p" />
+            <span id="local-cmd-hint" class="field-hint">Runs inside isolated child worktrees with secrets stripped; host computes deterministic git diff.</span>
+          </div>
+
+          <div class="studio-grid-2">
+            <div class="field">
+              <label for="cfg-planner-model">Lead Planner Model</label>
+              <input id="cfg-planner-model" name="planner_model" list="text-models-list" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" value="gemini-3.8-flash" />
+            </div>
+            <div class="field">
+              <label for="cfg-builder-agent">Cloud Builder Agent</label>
+              <input id="cfg-builder-agent" name="builder_agent" list="builder-models-list" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="cfg-review-model">Stronger-Tier Reviewer Model</label>
+              <input id="cfg-review-model" name="review_model" list="text-models-list" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" value="gemini-4-neon" />
+            </div>
+            <div class="field">
+              <label for="cfg-checker-model">Calibrated Decider &amp; Checker</label>
+              <input id="cfg-checker-model" name="checker_model" list="checker-models-list" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="cfg-holdout-model">Holdout QA Model</label>
+              <input id="cfg-holdout-model" name="holdout_model" list="text-models-list" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="cfg-intake-model">Legacy Single-Shot Writer</label>
+              <input id="cfg-intake-model" name="intake_model" list="text-models-list" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" />
+            </div>
+          </div>
+
+          <datalist id="text-models-list">
+            <option value="gemini-4-hydrogen"></option>
+            <option value="gemini-4-neon"></option>
+            <option value="gemini-3.8-flash"></option>
+            <option value="gemini-3.5-flash-lite"></option>
+            <option value="deepseek-v4-flash"></option>
+            <option value="gpt-5-mini"></option>
+          </datalist>
+          <datalist id="builder-models-list"><option value="antigravity-preview-09-2026"></option></datalist>
+          <datalist id="checker-models-list">
+            <option value="gemini-decision-1"></option>
+            <option value="deepseek-v4-pro"></option>
+            <option value="gpt-5"></option>
+          </datalist>
+
+          <div class="studio-grid-2">
+            <div class="field">
+              <label for="cfg-safe-tokens">Per-Subtask Context Ceiling (tokens)</label>
+              <input id="cfg-safe-tokens" name="safe_worker_tokens" type="number" min="5000" max="200000" step="5000" value="45000" />
+            </div>
+            <div class="field">
+              <label for="cfg-builder-tokens">Attempt Uncached Token Cap</label>
+              <input id="cfg-builder-tokens" type="number" min="5000" max="300000" step="10000" value="120000" />
+            </div>
+            <div class="field">
+              <label for="cfg-intake-temp">Planner Temperature</label>
+              <input id="cfg-intake-temp" type="number" min="0" max="1.5" step="0.1" value="0.2" />
+            </div>
+            <div class="field">
+              <label for="cfg-intake-thinking">Thinking Level</label>
+              <select id="cfg-intake-thinking">
+                <option value="">Model default</option>
+                <option value="minimal">minimal</option>
+                <option value="low">low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfg-budget">Cumulative Budget Cap (USD)</label>
+              <input id="cfg-budget" type="number" min="0.01" max="500" step="1" value="50" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cfg-focus">Product North Star</label>
+            <textarea id="cfg-focus" rows="2" maxlength="600"></textarea>
+          </div>
+          <div class="field">
+            <label for="cfg-rules">Standing Engineering Rules</label>
+            <textarea id="cfg-rules" rows="2" maxlength="600"></textarea>
+          </div>
+        </div>
+
+        <div id="stab-prompts" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn active" data-prole="planner" type="button">Planner</button>
+              <button class="btn" data-prole="ticket_writer" type="button">Ticket Writer</button>
+              <button class="btn" data-prole="managed_builder" type="button">Builder</button>
+              <button class="btn" data-prole="holdout_qa" type="button">Holdout QA</button>
+              <button class="btn" data-prole="checker" type="button">Checker</button>
+            </div>
+            <button id="reset-prompt-btn" class="btn btn-ghost" type="button">Reset to Default</button>
+          </div>
+          <div class="field">
+            <label id="prompt-editor-label" for="prompt-editor-area">System Prompt</label>
+            <textarea id="prompt-editor-area" class="mono-area" rows="13"></textarea>
+          </div>
+        </div>
+
+        <div id="stab-context" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; gap:8px; align-items:flex-end;">
+            <div class="field" style="flex:1;">
+              <label for="cfg-repo">Target Repository</label>
+              <input id="cfg-repo" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="field" style="flex:0 0 140px;">
+              <label for="cfg-max-ctx">Max Chars</label>
+              <input id="cfg-max-ctx" type="number" min="1000" max="40000" step="1000" value="10000" />
+            </div>
+            <button id="scan-repo-btn" class="btn" type="button">Scan Files</button>
+          </div>
+          <div class="field">
+            <label>Pinned Context Files (leave unchecked for AST auto-discovery)</label>
+            <div id="ctx-file-list" class="file-checklist mono" style="font-size:0.75rem;">Click "Scan Files"…</div>
+          </div>
+          <div class="field">
+            <label for="cfg-custom-ctx">Operator Notes</label>
+            <textarea id="cfg-custom-ctx" class="mono-area" rows="4" maxlength="8000" placeholder="Domain formulas, invariants, or module boundaries…"></textarea>
+          </div>
+          <div class="field">
+            <label id="ctx-preview-label">Context Preview</label>
+            <pre id="ctx-preview-box" class="code-box" style="max-height:160px;"></pre>
+          </div>
+        </div>
+
+        <div id="stab-pipeline" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="studio-grid-2">
+            <div class="field">
+              <label for="cfg-bar">Rubric Pass Threshold: <span id="cfg-bar-val" class="mono">80%</span></label>
+              <input id="cfg-bar" type="range" min="50" max="95" step="5" value="80" />
+            </div>
+            <div class="field">
+              <label for="cfg-retries">Auto-Heal Retries (0 – 3)</label>
+              <input id="cfg-retries" type="number" min="0" max="3" value="1" />
+            </div>
+            <div class="field">
+              <label for="cfg-pytest-args">Pytest Arguments</label>
+              <input id="cfg-pytest-args" class="mono" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" value="-q" />
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <label class="check"><input id="cfg-planner-decider" type="checkbox" checked /><span><strong>Planner + AST Symbol Slicer + Pre-Work Decider</strong> — static-prefix KV caching &amp; wave DAG</span></label>
+            <label class="check"><input id="cfg-budget-gate" type="checkbox" /><span><strong>Upfront Budget Sign-Off Gate</strong> — pause with DAG Proposal for <code>Go</code> vs <code>Go --auto</code></span></label>
+            <label class="check"><input id="cfg-tier-review" type="checkbox" /><span><strong>Stronger-Tier Code Review</strong> — audit merged diff before rubric grading</span></label>
+            <label class="check"><input id="cfg-static-gates" type="checkbox" checked /><span><strong>Static Safety Gate</strong> — block hardcoded secrets &amp; <code>pytest.skip</code>/<code>xfail</code></span></label>
+            <label class="check"><input id="cfg-red-green" type="checkbox" checked /><span><strong>Red → Green TDD Proof</strong> — verify new tests fail on <code>HEAD</code> before implementation</span></label>
+            <label class="check"><input id="cfg-holdout" type="checkbox" /><span><strong>Hidden Holdout Suite</strong> — independent model writes blind edge-case tests</span></label>
+            <label class="check"><input id="cfg-queue" type="checkbox" /><span><strong>FIFO Run Queue</strong> — queue incoming specs when a worker is busy</span></label>
+            <label class="check"><input id="cfg-autopr" type="checkbox" /><span><strong>Always Auto-Open PR</strong> — ship GitHub PR automatically on PASS</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-foot">
+        <div id="studio-status" class="mono" style="font-size:0.76rem; color:var(--ink-muted);">Unlock passcode to save policy changes.</div>
+        <button id="save-studio-btn" class="btn btn-primary" type="button">Save Changes</button>
+      </div>
+    </div>
+  </dialog>
 
   <script>
     const SAMPLE_ORDER =
       "Split a Singapore group dinner bill with 10% service charge and 9% GST without losing a cent to rounding, generate a customized PayNow QR payload for each person's exact SGD amount, and return a ready-to-tap WhatsApp link for every contact.";
+
+    // Theme persistence (defaults to deep ink-slate dark)
+    const savedTheme = localStorage.getItem("factory_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("factory_theme", next);
+    });
+
+    // Collapsible Left Rail (lets operator toggle between Split Workbench and Full-Width Console)
+    const workbenchEl = document.getElementById("workbench");
+    if (localStorage.getItem("factory_rail_collapsed") === "1") {
+      workbenchEl.classList.add("rail-collapsed");
+    }
+    document.getElementById("toggle-rail-btn").addEventListener("click", () => {
+      const collapsed = workbenchEl.classList.toggle("rail-collapsed");
+      localStorage.setItem("factory_rail_collapsed", collapsed ? "1" : "0");
+    });
+
+    // Fallback for <dialog closedby="any">
+    const studioDialog = document.getElementById("studio-dialog");
+    if (studioDialog && !("closedBy" in HTMLDialogElement.prototype)) {
+      studioDialog.addEventListener("click", (event) => {
+        if (event.target !== studioDialog) return;
+        const r = studioDialog.getBoundingClientRect();
+        if (event.clientY < r.top || event.clientY > r.bottom || event.clientX < r.left || event.clientX > r.right) {
+          studioDialog.close();
+        }
+      });
+    }
+
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const fmtNum = (n) => Number(n || 0).toLocaleString();
 
     const passcodeToggle = document.getElementById("passcode-toggle");
     const passcodeLabel = document.getElementById("passcode-label");
     const passcodeDrawer = document.getElementById("passcode-drawer");
     const passcodeInput = document.getElementById("passcode-input");
     const passcodeBtn = document.getElementById("passcode-btn");
+    const telemetryLine = document.getElementById("telemetry-line");
+    const activeModelsSummary = document.getElementById("active-models-summary");
+    const runQueueList = document.getElementById("run-queue-list");
 
-    const tabRules = document.getElementById("tab-rules");
-    const tabOrder = document.getElementById("tab-order");
-    const viewRules = document.getElementById("view-rules");
-    const viewOrder = document.getElementById("view-order");
-
-    const chipLive = document.getElementById("chip-live");
-    const chipPass = document.getElementById("chip-pass");
-    const chipFail = document.getElementById("chip-fail");
+    const liveBanner = document.getElementById("live-banner");
+    const liveBannerText = document.getElementById("live-banner-text");
+    const liveBannerTimer = document.getElementById("live-banner-timer");
+    const dagStrip = document.getElementById("dag-strip");
 
     const verdictMain = document.getElementById("verdict-main");
+    const verdictDot = document.getElementById("verdict-dot");
     const verdictText = document.getElementById("verdict-text");
-    const metaLine = document.getElementById("meta-line");
     const ticketTitle = document.getElementById("ticket-title");
+    const clarifyBanner = document.getElementById("clarify-banner");
+    const gatesGrid = document.getElementById("gates-grid");
     const criteriaView = document.getElementById("criteria-view");
+    const reverifyBtn = document.getElementById("reverify-btn");
+    const reverifyBox = document.getElementById("reverify-box");
+    const reverifySummary = document.getElementById("reverify-summary");
+    const reverifyPre = document.getElementById("reverify-pre");
+    const diffPre = document.getElementById("diff-pre");
     const plannedActions = document.getElementById("planned-actions");
-    const approveBtn = document.getElementById("approve-btn");
     const passActions = document.getElementById("pass-actions");
-    const acceptBtn = document.getElementById("accept-btn");
-    const rejectBtn = document.getElementById("reject-btn");
     const prActions = document.getElementById("pr-actions");
     const prLink = document.getElementById("pr-link");
     const patchLink = document.getElementById("patch-link");
-    const evidenceDetails = document.getElementById("evidence-details");
-    const testOutPre = document.getElementById("test-out-pre");
-    const diffPre = document.getElementById("diff-pre");
+
+    const stageFilterPills = document.getElementById("stage-filter-pills");
+    const spansContainer = document.getElementById("spans-container");
+    const ledgerTbody = document.getElementById("ledger-tbody");
     const ticketTimeline = document.getElementById("ticket-timeline");
 
-    const policyFocus = document.getElementById("policy-focus");
-    const policyRules = document.getElementById("policy-rules");
-    const policyBar = document.getElementById("policy-bar");
-    const policyBarVal = document.getElementById("policy-bar-val");
-    const policyRetries = document.getElementById("policy-retries");
-    const policyRepo = document.getElementById("policy-repo");
-    const savePolicyBtn = document.getElementById("save-policy-btn");
-    const policyStatus = document.getElementById("policy-status");
-
-    const recordBtn = document.getElementById("record-btn");
-    const recordLabel = document.getElementById("record-label");
-    const recordSub = document.getElementById("record-sub");
-    const audioUpload = document.getElementById("audio-upload");
-    const sampleBtn = document.getElementById("sample-btn");
     const textOrder = document.getElementById("text-order");
     const sendTextBtn = document.getElementById("send-text-btn");
+    const sampleBtn = document.getElementById("sample-btn");
+    const recordBtn = document.getElementById("record-btn");
+    const recordLabel = document.getElementById("record-label");
+    const audioUpload = document.getElementById("audio-upload");
     const autoCookToggle = document.getElementById("auto-cook-toggle");
     const sabotageToggle = document.getElementById("sabotage-toggle");
     const orderError = document.getElementById("order-error");
-    const orderFeedback = document.getElementById("order-feedback");
 
     let currentTicket = null;
-    let liveTicket = null;
+    let cachedTicketsList = [];
+    let activeMainTab = "overview";
+    let focusedSpanId = null;
     let pollTimer = null;
+    let launchStopwatch = null;
+    let launchAbortCtrl = null;
     let mediaRecorder = null;
     let audioChunks = [];
 
+    let defaultPrompts = {};
+    let promptDrafts = { planner: "", ticket_writer: "", managed_builder: "", holdout_qa: "", checker: "" };
+    let activePromptRole = "planner";
+    let selectedContextFiles = new Set();
+
     passcodeInput.value = localStorage.getItem("cook_oredi_passcode") || "";
-    if (passcodeInput.value) passcodeLabel.textContent = "Saved";
-
-    function switchRightTab(which) {
-      const isRules = which === "rules";
-      tabRules.classList.toggle("active", isRules);
-      tabOrder.classList.toggle("active", !isRules);
-      viewRules.classList.toggle("hidden", !isRules);
-      viewOrder.classList.toggle("hidden", isRules);
-    }
-
-    function setActiveChip(which) {
-      chipLive.classList.toggle("active", which === "live");
-      chipPass.classList.toggle("active", which === "demo-pass");
-      chipFail.classList.toggle("active", which === "demo-fail");
-    }
+    if (passcodeInput.value) passcodeLabel.textContent = "Passcode set";
 
     function getPasscode() {
-      const code = passcodeInput.value.trim();
-      localStorage.setItem("cook_oredi_passcode", code);
-      return code;
+      const c = passcodeInput.value.trim();
+      localStorage.setItem("cook_oredi_passcode", c);
+      return c;
     }
 
-    function showError(msg) {
-      orderError.textContent = msg || "";
-      orderError.classList.toggle("hidden", !msg);
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      document.querySelectorAll("[data-vtab]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-vtab") === tab);
+      });
+      ["overview", "diff", "trace", "tokens"].forEach((t) => {
+        document.getElementById(`vtab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+    }
+    document.querySelectorAll("[data-vtab]").forEach((b) => {
+      b.addEventListener("click", () => switchMainTab(b.getAttribute("data-vtab")));
+    });
+
+    function colorizeDiff(diffText) {
+      if (!diffText) return "No diff generated yet.";
+      return diffText
+        .split("\n")
+        .map((ln) => {
+          const safe = esc(ln) || " ";
+          if (ln.startsWith("+++") || ln.startsWith("---") || ln.startsWith("@@") || ln.startsWith("diff --git")) {
+            return `<span class="diff-ln diff-hdr">${safe}</span>`;
+          }
+          if (ln.startsWith("+")) return `<span class="diff-ln diff-add">${safe}</span>`;
+          if (ln.startsWith("-")) return `<span class="diff-ln diff-del">${safe}</span>`;
+          return `<span class="diff-ln">${safe}</span>`;
+        })
+        .join("");
+    }
+
+    function renderTransitTrack(ticket) {
+      const spans = ticket.spans || [];
+      const stations = [
+        { key: "intake", label: "Plan & Gate" },
+        { key: "builder", label: "DAG Build" },
+        { key: "holdout_qa", label: "Holdout QA" },
+        { key: "verifier", label: "Replay & Review" },
+        { key: "checker", label: "Rubric Check" },
+      ];
+      dagStrip.innerHTML = stations
+        .map(({ key, label }) => {
+          const matches = spans.filter((s) => s.stage === key);
+          const sp = matches.length ? matches[matches.length - 1] : null;
+          const st = sp ? sp.status : "pending";
+          const meta = sp
+            ? `${sp.elapsed_s != null ? sp.elapsed_s + "s" : (st === "running" ? "running" : "—")} · ${(sp.steps || []).length} steps`
+            : (st === "skipped" ? "skipped" : "waiting");
+          const sel = sp && focusedSpanId === sp.span_id && activeMainTab === "trace" ? "selected" : "";
+          return `
+            <button type="button" class="station ${esc(st)} ${sel}" data-span="${sp ? esc(sp.span_id) : ""}">
+              <div class="station-head">
+                <span class="station-node"></span>
+                <span class="station-name">${label}</span>
+              </div>
+              <div class="station-meta">${esc(meta)}</div>
+            </button>
+          `;
+        })
+        .join("");
+
+      dagStrip.querySelectorAll("button.station").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sid = btn.getAttribute("data-span");
+          if (!sid) return;
+          focusedSpanId = sid;
+          switchMainTab("trace");
+          renderTransitTrack(currentTicket);
+          renderTraceTab(currentTicket);
+        });
+      });
+    }
+
+    function renderProofStrip(t) {
+      const hasDiff = Boolean(t.diff);
+      const pytestOk = t.test_exit_code === 0;
+      const rgOk = t.red_then_green === true && pytestOk;
+      const holdoutStr = t.holdout_passed === true ? "Passed" : t.holdout_passed === false ? "Failed" : "Off";
+      const scores = t.scores || [];
+      const minPct = scores.length ? Math.min(...scores.map((s) => Math.round(s.prob * 100))) : null;
+
+      gatesGrid.innerHTML = `
+        <div class="proof-item">
+          <span class="proof-label">Independent Pytest</span>
+          <span class="proof-val ${hasDiff ? (pytestOk ? "ok" : "err") : ""}">${hasDiff ? (pytestOk ? "Exit 0 · Passed" : `Exit ${t.test_exit_code} · Failed`) : "Pending"}</span>
+        </div>
+        <div class="proof-item">
+          <span class="proof-label">Red → Green TDD</span>
+          <span class="proof-val ${hasDiff ? (rgOk ? "ok" : "err") : ""}">${hasDiff ? (rgOk ? "Verified" : "Unverified") : "Pending"}</span>
+        </div>
+        <div class="proof-item">
+          <span class="proof-label">Holdout Suite</span>
+          <span class="proof-val ${t.holdout_passed === true ? "ok" : t.holdout_passed === false ? "err" : ""}">${holdoutStr}</span>
+        </div>
+        <div class="proof-item">
+          <span class="proof-label">Floor Confidence</span>
+          <span class="proof-val ${minPct != null ? (t.state === "passed" || t.state === "completed" ? "ok" : "err") : ""}">${minPct != null ? `${minPct}%` : "Pending"}</span>
+        </div>
+      `;
+    }
+
+    function renderCriteria(t) {
+      const scoreMap = {};
+      (t.scores || []).forEach((s) => { scoreMap[s.index] = s; });
+      const checkSvg = `<svg class="ico" style="color:var(--ok); transform:translateY(2px);" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+      const crossSvg = `<svg class="ico" style="color:var(--err); transform:translateY(2px);" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+      const waitSvg = `<svg class="ico" style="color:var(--ink-muted); transform:translateY(2px);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>`;
+
+      criteriaView.innerHTML = (t.criteria || [])
+        .map((c, idx) => {
+          const s = scoreMap[idx + 1];
+          if (!s) {
+            return `<div class="crit-item">${waitSvg}<div class="crit-copy">${esc(c)}</div><span class="crit-score" style="color:var(--ink-muted);">—</span></div>`;
+          }
+          const pct = Math.round(s.prob * 100);
+          return `
+            <div class="crit-item">
+              ${s.passed ? checkSvg : crossSvg}
+              <div class="crit-copy">${esc(c)}</div>
+              <span class="crit-score ${s.passed ? "ok" : "err"}">${pct}%</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderDAGTable(t) {
+      const propCard = document.getElementById("proposal-card");
+      const prop = t.budget_proposal;
+      const subtasks = t.subtasks || [];
+
+      if (prop && prop.nodes && prop.nodes.length) {
+        propCard.classList.remove("hidden");
+        const saved = prop.prefix_tokens_saved_est || 0;
+        document.getElementById("prop-prefix-badge").textContent =
+          prop.prefix_hash ? `KV Prefix #${prop.prefix_hash}${saved ? ` · ~${fmtNum(saved)} tok cached` : ""}` : "";
+        document.getElementById("prop-cost-summary").textContent =
+          `${prop.complexity_tier || "standard"} · ${fmtNum(prop.total_estimated_tokens || 0)} tok · $${Number(prop.estimated_cost_usd || 0).toFixed(4)}`;
+
+        const waveSizes = {};
+        (prop.parallel_waves || []).forEach((w, i) => { waveSizes[i + 1] = w.length; });
+        document.getElementById("proposal-tbody").innerHTML = prop.nodes
+          .map((n) => {
+            const par = waveSizes[n.wave] > 1 ? " (parallel)" : "";
+            const scope = (n.write_files && n.write_files.length) ? n.write_files.join(", ") : "read-only";
+            return `<tr>
+              <th>${esc(n.id)}</th>
+              <td>Wave ${esc(n.wave)}${par} · ${esc(n.role)}</td>
+              <td>${esc(n.model)}</td>
+              <td>${esc(scope)}</td>
+              <td>${fmtNum(n.estimated_tokens)} tok ($${Number(n.estimated_usd || 0).toFixed(4)})</td>
+            </tr>`;
+          })
+          .join("");
+        const awaitingSignoff = !t.recorded_demo && t.state === "planned" && prop.approval_mode === "pending" && t.plan_approved !== false;
+        document.getElementById("budget-signoff-bar").classList.toggle("hidden", !awaitingSignoff);
+      } else if (subtasks.length) {
+        propCard.classList.remove("hidden");
+        document.getElementById("prop-prefix-badge").textContent = "";
+        document.getElementById("prop-cost-summary").textContent = `${subtasks.length} scoped subtasks`;
+        document.getElementById("proposal-tbody").innerHTML = subtasks
+          .map((st, i) => `<tr>
+            <th>${esc(st.id)}</th>
+            <td>Step ${i + 1} · ${esc(st.role)}</td>
+            <td>worker</td>
+            <td>${esc((st.write_files || []).join(", "))}</td>
+            <td>${fmtNum(st.estimated_tokens || 0)} tok</td>
+          </tr>`)
+          .join("");
+        document.getElementById("budget-signoff-bar").classList.add("hidden");
+      } else {
+        propCard.classList.add("hidden");
+      }
+    }
+
+    function renderTraceTab(t) {
+      const spans = t.spans || [];
+      if (!spans.length) {
+        stageFilterPills.innerHTML = "";
+        spansContainer.innerHTML = `<div style="color:var(--ink-muted);">No agent spans recorded for this run yet. Inspect Overview or dispatch a new spec.</div>`;
+        return;
+      }
+      if (!focusedSpanId || !spans.some((s) => s.span_id === focusedSpanId)) {
+        const running = spans.find((s) => s.status === "running");
+        focusedSpanId = running ? running.span_id : spans[0].span_id;
+      }
+
+      stageFilterPills.innerHTML = spans
+        .map(
+          (sp) =>
+            `<button type="button" class="btn ${sp.span_id === focusedSpanId ? "btn-primary" : ""}" data-fspan="${esc(sp.span_id)}">
+              <span class="dot dot-inline ${esc(sp.status)}"></span>
+              <span>${esc(sp.span_id)} (${(sp.steps || []).length})</span>
+            </button>`
+        )
+        .join("");
+
+      stageFilterPills.querySelectorAll("button[data-fspan]").forEach((b) => {
+        b.addEventListener("click", () => {
+          focusedSpanId = b.getAttribute("data-fspan");
+          renderTransitTrack(currentTicket);
+          renderTraceTab(currentTicket);
+        });
+      });
+
+      const sp = spans.find((s) => s.span_id === focusedSpanId) || spans[0];
+      const tb = sp.tokens || {};
+      const uncached = Math.max(0, (tb.total_tokens || 0) - (tb.cached_tokens || 0));
+      const steps = sp.steps || [];
+
+      const stepsHtml = steps.length
+        ? `<div class="trace-list">${steps
+            .map(
+              (st) => `
+              <details class="trace-row">
+                <summary>
+                  <span class="tag ${esc(st.kind)}">${esc(st.name)}</span>
+                  <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(st.summary)}</span>
+                  ${st.is_error ? `<span style="color:var(--err); font-weight:600; font-size:0.74rem;">ERR</span>` : ""}
+                </summary>
+                <div class="trace-detail">
+                  <pre class="code-box">${esc(st.detail || st.summary)}</pre>
+                </div>
+              </details>`
+            )
+            .join("")}</div>`
+        : `<div style="color:var(--ink-muted);">${
+            sp.status === "running"
+              ? "Worker executing — polling tool calls every 2.8 seconds…"
+              : "No discrete tool calls recorded in this stage."
+          }</div>`;
+
+      spansContainer.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:10px;">
+          <div>
+            <strong style="font-size:0.92rem;">${esc(sp.title)}</strong>
+            <div class="mono" style="font-size:0.74rem; color:var(--ink-muted); margin-top:2px;">
+              ${esc(sp.model)}
+              ${sp.environment_id ? ` · workspace ${esc(sp.environment_id.slice(0, 14))}` : ""}
+              ${sp.elapsed_s != null ? ` · ${sp.elapsed_s}s` : ""}
+            </div>
+          </div>
+          <div class="mono" style="font-size:0.75rem; color:var(--ink-secondary);">
+            Uncached ${fmtNum(uncached)} · Cached ${fmtNum(tb.cached_tokens)} · $${Number(tb.estimated_usd || 0).toFixed(4)}
+          </div>
+        </div>
+
+        <details class="trace-row" style="border-top:1px solid var(--line);">
+          <summary>System Prompt &amp; Context Payload (${fmtNum((sp.context_preview || "").length)} chars)</summary>
+          <div class="trace-detail" style="display:flex; flex-direction:column; gap:10px;">
+            ${sp.system_prompt ? `<pre class="code-box">${esc(sp.system_prompt)}</pre>` : ""}
+            ${sp.context_preview ? `<pre class="code-box">${esc(sp.context_preview)}</pre>` : ""}
+          </div>
+        </details>
+
+        ${stepsHtml}
+      `;
+    }
+
+    function renderTokensTab(t) {
+      const spans = t.spans || [];
+      let sumUncached = 0, sumCached = 0, sumThought = 0, sumTot = 0, sumUsd = 0;
+      const rows = spans
+        .map((sp) => {
+          const tb = sp.tokens || {};
+          const tot = tb.total_tokens || 0;
+          const cached = tb.cached_tokens || 0;
+          const uncached = Math.max(0, tot - cached);
+          sumUncached += uncached;
+          sumCached += cached;
+          sumThought += tb.thought_tokens || 0;
+          sumTot += tot;
+          sumUsd += tb.estimated_usd || 0;
+          return `
+            <tr>
+              <td>${esc(sp.span_id)}</td>
+              <td>${esc(sp.model)}</td>
+              <td>${fmtNum(uncached)}</td>
+              <td>${fmtNum(cached)}</td>
+              <td>${fmtNum(tb.thought_tokens)}</td>
+              <td>${fmtNum(tot)}</td>
+              <td>$${Number(tb.estimated_usd || 0).toFixed(4)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      ledgerTbody.innerHTML =
+        rows +
+        `<tr class="total-row">
+          <td colspan="2">Run Total</td>
+          <td>${fmtNum(sumUncached)}</td>
+          <td>${fmtNum(sumCached)}</td>
+          <td>${fmtNum(sumThought)}</td>
+          <td>${fmtNum(sumTot || t.tokens_used || 0)}</td>
+          <td>$${sumUsd.toFixed(4)}</td>
+        </tr>`;
+
+      ticketTimeline.innerHTML = (t.timeline || [])
+        .map((ev) => `<div>[${esc(ev.at)}] <strong style="color:var(--ink);">${esc(ev.state)}</strong> — ${esc(ev.message)}</div>`)
+        .join("");
+    }
+
+    function renderRunQueue() {
+      const demos = [
+        { id: "demo-pass", title: "Example · SG Dinner Bill Splitter", state: "passed", elapsed_s: 81.8, isDemo: true },
+        { id: "demo-fail", title: "Example · Refused Missing C3", state: "failed", elapsed_s: 64.2, isDemo: true },
+      ];
+      const combined = [...cachedTicketsList.slice(0, 12), ...demos];
+      runQueueList.innerHTML = combined
+        .map((item) => {
+          const isSelected = currentTicket && currentTicket.id === item.id;
+          const dotState = item.state === "passed" || item.state === "completed" ? "ok" : item.state === "failed" || item.state === "rejected" ? "err" : "warn";
+          const metaLeft = item.isDemo ? "reference" : `#${item.id.slice(0, 6)}`;
+          const metaRight = item.elapsed_s ? `${item.elapsed_s}s` : item.state;
+          return `
+            <button type="button" class="run-item ${isSelected ? "active" : ""}" data-tid="${esc(item.id)}">
+              <span class="dot ${dotState}"></span>
+              <div class="run-item-body">
+                <span class="run-item-title">${esc(item.title || item.id)}</span>
+                <span class="run-item-meta"><span>${esc(metaLeft)}</span><span>${esc(item.state)}</span><span>${esc(metaRight)}</span></span>
+              </div>
+            </button>
+          `;
+        })
+        .join("");
+
+      runQueueList.querySelectorAll("button[data-tid]").forEach((btn) => {
+        btn.addEventListener("click", () => loadTicketById(btn.getAttribute("data-tid")));
+      });
     }
 
     function stopPolling() {
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     }
 
-    function fmtTime(sec) {
-      if (!sec && sec !== 0) return "";
-      return `${Math.floor(sec / 60)}:${Math.floor(sec % 60).toString().padStart(2, "0")}`;
+    function startPolling(tid) {
+      stopPolling();
+      pollTimer = setInterval(async () => {
+        const res = await fetch(`/api/tickets/${tid}`).catch(() => null);
+        if (res && res.ok) renderTicket(await res.json(), true);
+      }, 2800);
     }
 
-    async function loadPolicy() {
-      const res = await fetch("/api/policy").catch(() => null);
-      if (!res || !res.ok) return;
-      const p = await res.json();
-      policyFocus.value = p.product_focus || "";
-      policyRules.value = p.rules || "";
-      const pct = Math.round((p.pass_threshold || 0.8) * 100);
-      policyBar.value = pct;
-      policyBarVal.textContent = `${pct}%`;
-      policyRetries.value = p.max_retries ?? 1;
-      policyRepo.value = p.repo_url || "";
-    }
-
-    async function savePolicy() {
-      policyStatus.className = "meta-line";
-      policyStatus.textContent = "Saving…";
-      const res = await fetch("/api/policy", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "X-Passcode": getPasscode() },
-        body: JSON.stringify({
-          product_focus: policyFocus.value.trim(),
-          rules: policyRules.value.trim(),
-          pass_threshold: Number(policyBar.value) / 100,
-          max_retries: Number(policyRetries.value),
-          repo_url: policyRepo.value.trim(),
-        }),
-      });
-      if (res.ok) {
-        policyStatus.className = "ok-msg";
-        policyStatus.textContent = "Saved — all future agent loops now follow these rules.";
-      } else {
-        const d = await res.json().catch(() => ({}));
-        policyStatus.className = "err-msg";
-        policyStatus.textContent = d.detail || "Unlock with passcode to save.";
-        if (res.status === 401) passcodeDrawer.classList.remove("hidden");
-      }
-    }
-
-    function renderTicket(t) {
+    function renderTicket(t, fromPoll = false) {
       currentTicket = t;
-      if (!t.recorded_demo) {
-        liveTicket = t;
-        chipLive.classList.remove("hidden");
-        setActiveChip("live");
-      } else {
-        setActiveChip(t.id);
+      if (!fromPoll) reverifyBox.classList.add("hidden");
+
+      const isActive = !t.recorded_demo && ["queued", "building", "checking"].includes(t.state);
+      if (isActive) {
+        liveBanner.classList.remove("hidden");
+        const runningSpan = (t.spans || []).find((s) => s.status === "running");
+        const stepCount = runningSpan ? (runningSpan.steps || []).length : 0;
+        liveBannerText.textContent =
+          t.state === "queued"
+            ? `Run #${t.id.slice(0, 6)} queued — waiting for free worker slot`
+            : `Run #${t.id.slice(0, 6)} · ${runningSpan ? runningSpan.title : t.state} (${stepCount} steps)`;
+        liveBannerTimer.textContent = `${t.elapsed_s || 0}s`;
+      } else if (!launchStopwatch) {
+        liveBanner.classList.add("hidden");
       }
 
-      if (t.state === "building" || t.state === "checking") {
-        verdictMain.className = "status-line warn";
-        verdictText.textContent = t.state === "checking"
-          ? "Auntie checking…"
-          : `Cooking… ${fmtTime(t.elapsed_s || 0)}`;
-      } else if (t.state === "passed") {
-        verdictMain.className = "status-line ok";
-        verdictText.textContent = "Cook oredi — ready to ship";
-      } else if (t.state === "failed") {
-        verdictMain.className = "status-line err";
-        verdictText.textContent = t.failure_reason || "Held back — not cooked yet";
-      } else if (t.state === "waiting_for_pr_merge") {
-        verdictMain.className = "status-line ok";
-        verdictText.textContent = `PR #${t.pr_number} open — awaiting merge`;
-      } else if (t.state === "completed") {
-        verdictMain.className = "status-line ok";
-        verdictText.textContent = "Completed";
-      } else if (t.state === "rejected") {
-        verdictMain.className = "status-line err";
-        verdictText.textContent = "Rejected — repo untouched";
+      if (t.state === "passed") {
+        verdictMain.className = "status-badge ok";
+        verdictDot.className = "dot dot-inline ok";
+        verdictText.textContent = "Verified · Ready to ship";
+      } else if (t.state === "failed" || t.state === "rejected") {
+        verdictMain.className = "status-badge err";
+        verdictDot.className = "dot dot-inline err";
+        verdictText.textContent = t.state === "rejected" ? "Discarded" : "Held back";
+      } else if (t.state === "waiting_for_pr_merge" || t.state === "completed") {
+        verdictMain.className = "status-badge ok";
+        verdictDot.className = "dot dot-inline ok";
+        verdictText.textContent = t.pr_number ? `PR #${t.pr_number} open` : "Completed";
       } else {
-        verdictMain.className = "status-line warn";
-        verdictText.textContent = "Queued";
+        verdictMain.className = "status-badge warn";
+        verdictDot.className = "dot dot-inline warn";
+        verdictText.textContent = t.needs_clarification ? "Needs clarification" : t.state;
       }
-
-      const meta = [];
-      if (t.recorded_demo) meta.push("Recorded example");
-      if (t.attempt && t.attempt > 1) meta.push(`Self-healed on attempt ${t.attempt}`);
-      if (t.elapsed_s) meta.push(fmtTime(t.elapsed_s));
-      metaLine.textContent = meta.join(" · ");
 
       ticketTitle.textContent = t.title;
 
-      criteriaView.innerHTML = "";
-      const scoreMap = {};
-      (t.scores || []).forEach((s) => { scoreMap[s.index] = s; });
-      (t.criteria || []).forEach((c, idx) => {
-        const s = scoreMap[idx + 1];
-        const row = document.createElement("div");
-        row.className = "crit";
-        if (s) {
-          const pct = Math.round(s.prob * 100);
-          const cls = s.passed ? "ok" : "err";
-          row.innerHTML = `
-            <div class="crit-top">
-              <div class="crit-text"><span class="crit-num">0${idx + 1}</span>${c}</div>
-              <div class="crit-pct ${cls}">${pct}%</div>
-            </div>
-            <div class="track"><div class="fill ${cls}" style="width:${pct}%"></div></div>
-          `;
-        } else {
-          row.innerHTML = `<div class="crit-text"><span class="crit-num">0${idx + 1}</span>${c}</div>`;
-        }
-        criteriaView.appendChild(row);
-      });
-
-      plannedActions.classList.toggle("hidden", t.recorded_demo || t.state !== "planned");
-      passActions.classList.toggle("hidden", t.recorded_demo || t.state !== "passed");
-
-      const showPrOrPatch = Boolean(t.pr_url || (t.diff && ["passed", "waiting_for_pr_merge", "completed"].includes(t.state)));
-      prActions.classList.toggle("hidden", !showPrOrPatch);
-      if (t.pr_url) { prLink.href = t.pr_url; prLink.classList.remove("hidden"); }
-      else { prLink.classList.add("hidden"); }
-      if (t.diff) { patchLink.href = `/api/tickets/${t.id}/patch`; patchLink.classList.remove("hidden"); }
-      else { patchLink.classList.add("hidden"); }
-
-      if (t.test_output || t.diff || (t.timeline && t.timeline.length)) {
-        evidenceDetails.classList.remove("hidden");
-        testOutPre.textContent = t.test_output ? `pytest (exit ${t.test_exit_code}):\n${t.test_output}` : "";
-        diffPre.textContent = t.diff || "";
-        ticketTimeline.innerHTML = (t.timeline || [])
-          .map((ev) => `<div>[${ev.at}] <strong>${ev.state}</strong> — ${ev.message}</div>`)
-          .join("");
+      const noticeMsg =
+        t.needs_clarification && t.state === "planned"
+          ? `Clarification needed before build: ${t.needs_clarification}`
+          : (t.failure_reason && (t.state === "failed" || t.plan_approved === false))
+          ? t.failure_reason
+          : null;
+      if (noticeMsg) {
+        clarifyBanner.textContent = noticeMsg;
+        clarifyBanner.classList.remove("hidden");
       } else {
-        evidenceDetails.classList.add("hidden");
+        clarifyBanner.classList.add("hidden");
       }
 
-      if (!t.recorded_demo && ["building", "checking", "waiting_for_pr_merge"].includes(t.state)) {
+      renderProofStrip(t);
+      renderCriteria(t);
+      renderDAGTable(t);
+
+      reverifyBtn.classList.toggle("hidden", !t.diff);
+      const awaitingBudget = Boolean(t.budget_proposal && t.budget_proposal.approval_mode === "pending");
+      plannedActions.classList.toggle("hidden", t.recorded_demo || t.state !== "planned" || awaitingBudget || t.plan_approved === false);
+      passActions.classList.toggle("hidden", t.recorded_demo || t.state !== "passed");
+      const showPrOrPatch = Boolean(t.pr_url || (t.diff && ["passed", "waiting_for_pr_merge", "completed"].includes(t.state)));
+      prActions.classList.toggle("hidden", !showPrOrPatch);
+      if (t.pr_url) { prLink.href = t.pr_url; prLink.classList.remove("hidden"); } else { prLink.classList.add("hidden"); }
+      if (t.diff) { patchLink.href = `/api/tickets/${t.id}/patch`; patchLink.classList.remove("hidden"); } else { patchLink.classList.add("hidden"); }
+
+      diffPre.innerHTML = colorizeDiff(t.diff);
+
+      renderTransitTrack(t);
+      renderTraceTab(t);
+      renderTokensTab(t);
+      renderRunQueue();
+
+      if (isActive || (!t.recorded_demo && t.state === "waiting_for_pr_merge")) {
         startPolling(t.id);
       } else {
         stopPolling();
       }
+      refreshStatusAndQueue();
     }
 
-    function startPolling(tid) {
-      stopPolling();
-      pollTimer = setInterval(async () => {
-        try {
-          const res = await fetch(`/api/tickets/${tid}`);
-          if (res.ok) renderTicket(await res.json());
-        } catch {}
-      }, 3000);
-    }
+    // Live Zero-Token Pytest Re-Verifier
+    reverifyBtn.addEventListener("click", async () => {
+      if (!currentTicket || !currentTicket.diff) return;
+      reverifyBtn.disabled = true;
+      reverifyBox.classList.remove("hidden");
+      reverifySummary.textContent = "Cloning repository into isolated temp dir and running Red→Green pytest -vv…";
+      reverifyPre.textContent = "";
 
-    async function checkPasscode() {
-      const res = await fetch("/api/passcode-check", {
-        method: "POST",
-        headers: { "X-Passcode": getPasscode() },
-      }).catch(() => null);
-      if (res && res.ok) {
-        passcodeLabel.textContent = "Unlocked";
-        passcodeToggle.className = "lock-btn ok";
-        passcodeDrawer.classList.add("hidden");
-      } else {
-        passcodeLabel.textContent = "Wrong code";
-        passcodeToggle.className = "lock-btn err";
+      const res = await fetch(`/api/tickets/${currentTicket.id}/verify`, { method: "POST" }).catch(() => null);
+      reverifyBtn.disabled = false;
+      if (!res || !res.ok) {
+        reverifySummary.className = "msg-err mono";
+        reverifySummary.textContent = "Verification request failed — check server connection.";
+        return;
       }
-    }
+      const data = await res.json();
+      reverifySummary.className = data.ok ? "msg-ok mono" : "msg-err mono";
+      reverifySummary.textContent = data.ok
+        ? `Passed in ${data.elapsed_s}s — exit 0 (0 tokens spent)`
+        : `Failed in ${data.elapsed_s}s — exit ${data.exit_code}`;
+      const stepLines = (data.steps || []).map((s) => `[${s.is_error ? "FAIL" : "PASS"}] ${s.summary}`).join("\n");
+      reverifyPre.textContent = `${stepLines}\n\n${data.output}`;
+    });
 
     async function submitOrder({ audioBlob = null, filename = "order.webm", text = null }) {
-      showError("");
+      orderError.classList.add("hidden");
+      if (!getPasscode()) {
+        passcodeDrawer.classList.remove("hidden");
+        passcodeInput.focus();
+        orderError.textContent = "Unlock with operator passcode first, then dispatch.";
+        orderError.classList.remove("hidden");
+        return;
+      }
+
       stopPolling();
-      orderFeedback.textContent = "Dispatching to factory…";
+      sampleBtn.disabled = true;
+      sendTextBtn.disabled = true;
+
+      const tStart = performance.now();
+      liveBanner.classList.remove("hidden");
+      liveBannerText.textContent = "Planning specification, slicing AST symbols, and checking context budget…";
+      liveBannerTimer.textContent = "0.0s";
+      if (launchStopwatch) clearInterval(launchStopwatch);
+      launchStopwatch = setInterval(() => {
+        liveBannerTimer.textContent = `${((performance.now() - tStart) / 1000).toFixed(1)}s`;
+      }, 100);
+
       const fd = new FormData();
       if (audioBlob) fd.append("audio", audioBlob, filename);
       if (text) fd.append("text", text);
       fd.append("auto_cook", autoCookToggle.checked ? "true" : "false");
       fd.append("sabotage_c3", sabotageToggle.checked ? "true" : "false");
 
-      try {
-        const res = await fetch("/api/tickets", {
-          method: "POST",
-          headers: { "X-Passcode": getPasscode() },
-          body: fd,
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showError(data.detail || `Error (${res.status})`);
-          if (res.status === 401) passcodeDrawer.classList.remove("hidden");
-          orderFeedback.textContent = "";
-          return;
+      launchAbortCtrl = new AbortController();
+      const res = await fetch("/api/tickets", {
+        method: "POST",
+        headers: { "X-Passcode": getPasscode() },
+        body: fd,
+        signal: launchAbortCtrl.signal,
+      }).catch((err) => (err && err.name === "AbortError" ? "ABORTED" : null));
+
+      clearInterval(launchStopwatch);
+      launchStopwatch = null;
+      launchAbortCtrl = null;
+      sampleBtn.disabled = false;
+      sendTextBtn.disabled = false;
+
+      if (res === "ABORTED") {
+        liveBanner.classList.add("hidden");
+        return;
+      }
+      if (!res) {
+        liveBanner.classList.add("hidden");
+        orderError.textContent = "Could not reach localhost server. Confirm uvicorn is running.";
+        orderError.classList.remove("hidden");
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        liveBanner.classList.add("hidden");
+        orderError.textContent = data.detail || `Request failed (${res.status})`;
+        orderError.classList.remove("hidden");
+        if (res.status === 401) {
+          passcodeDrawer.classList.remove("hidden");
+          passcodeInput.focus();
         }
-        orderFeedback.textContent = "Running in kitchen.";
-        renderTicket(data);
-      } catch {
-        showError("Network error — retry.");
+        return;
+      }
+
+      textOrder.value = "";
+      focusedSpanId = null;
+      if (data.state === "building") switchMainTab("trace");
+      else switchMainTab("overview");
+      renderTicket(data);
+    }
+
+    async function refreshStatusAndQueue() {
+      const [stRes, qRes] = await Promise.all([
+        fetch("/api/factory/status").catch(() => null),
+        fetch("/api/tickets").catch(() => null),
+      ]);
+      if (stRes && stRes.ok) {
+        const s = await stRes.json();
+        telemetryLine.textContent =
+          `Active ${s.active_builds} · $${Number(s.estimated_spend_usd || 0).toFixed(2)} / $${Number(s.max_budget_usd || 50).toFixed(0)}`;
+        if (s.models) {
+          const prov = s.provider || {};
+          const lead = prov.use_planner_decider ? (s.models.planner || s.models.intake) : s.models.intake;
+          const worker = prov.worker_backend === "local_worktree_cli" ? (prov.local_agent_cmd || "local-cli").split(" ")[0] : s.models.builder;
+          const mode = `${prov.llm_provider || "gemini"} · ${prov.worker_backend === "local_worktree_cli" ? "local-worktree" : "sandbox-worktree"}`;
+          activeModelsSummary.textContent = `${mode}  ·  ${lead} → ${worker} → ${s.models.checker}`;
+        }
+      }
+      if (qRes && qRes.ok) {
+        cachedTicketsList = await qRes.json();
+        renderRunQueue();
       }
     }
 
-    async function postAction(path) {
+    async function loadTicketById(tid) {
+      focusedSpanId = null;
+      const res = await fetch(`/api/tickets/${tid}`).catch(() => null);
+      if (res && res.ok) {
+        const t = await res.json();
+        if (t.state === "building") switchMainTab("trace");
+        else switchMainTab("overview");
+        renderTicket(t);
+      }
+    }
+
+    async function postTicketAction(action) {
       if (!currentTicket) return;
-      const res = await fetch(`/api/tickets/${currentTicket.id}/${path}`, {
+      const res = await fetch(`/api/tickets/${currentTicket.id}/${action}`, {
         method: "POST",
         headers: { "X-Passcode": getPasscode() },
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (res.status === 401) passcodeDrawer.classList.remove("hidden");
-        alert(data.detail || `Failed (${res.status})`);
+        orderError.textContent = data.detail || `Action failed (${res.status})`;
+        orderError.classList.remove("hidden");
         return;
       }
       renderTicket(data);
     }
 
-    async function loadDemo(demoId) {
-      stopPolling();
-      const res = await fetch(`/api/tickets/${demoId}`);
-      if (res.ok) renderTicket(await res.json());
+    // Studio Config
+    const cfgLocalCmd = document.getElementById("cfg-local-cmd");
+    const localCmdField = document.getElementById("local-cmd-field");
+    const getRadioVal = (name, fallback) => {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? el.value : fallback;
+    };
+    const setRadioVal = (name, val) => {
+      document.querySelectorAll(`input[name="${name}"]`).forEach((el) => {
+        el.checked = el.value === val;
+      });
+    };
+    const syncWorkerBackendVisibility = () => {
+      const isLocal = getRadioVal("worker_backend", "gemini_sandbox") === "local_worktree_cli";
+      localCmdField.classList.toggle("hidden", !isLocal);
+    };
+    document.querySelectorAll('input[name="worker_backend"]').forEach((el) => {
+      el.addEventListener("change", syncWorkerBackendVisibility);
+    });
+
+    const cfgPlannerModel = document.getElementById("cfg-planner-model");
+    const cfgReviewModel = document.getElementById("cfg-review-model");
+    const cfgSafeTokens = document.getElementById("cfg-safe-tokens");
+    const cfgPlannerDecider = document.getElementById("cfg-planner-decider");
+    const cfgBudgetGate = document.getElementById("cfg-budget-gate");
+    const cfgTierReview = document.getElementById("cfg-tier-review");
+    const cfgIntakeModel = document.getElementById("cfg-intake-model");
+    const cfgBuilderAgent = document.getElementById("cfg-builder-agent");
+    const cfgHoldoutModel = document.getElementById("cfg-holdout-model");
+    const cfgCheckerModel = document.getElementById("cfg-checker-model");
+    const cfgBuilderTokens = document.getElementById("cfg-builder-tokens");
+    const cfgIntakeTemp = document.getElementById("cfg-intake-temp");
+    const cfgIntakeThinking = document.getElementById("cfg-intake-thinking");
+    const cfgBudget = document.getElementById("cfg-budget");
+    const cfgFocus = document.getElementById("cfg-focus");
+    const cfgRules = document.getElementById("cfg-rules");
+    const cfgRepo = document.getElementById("cfg-repo");
+    const cfgMaxCtx = document.getElementById("cfg-max-ctx");
+    const cfgCustomCtx = document.getElementById("cfg-custom-ctx");
+    const ctxFileList = document.getElementById("ctx-file-list");
+    const ctxPreviewLabel = document.getElementById("ctx-preview-label");
+    const ctxPreviewBox = document.getElementById("ctx-preview-box");
+    const cfgBar = document.getElementById("cfg-bar");
+    const cfgBarVal = document.getElementById("cfg-bar-val");
+    const cfgRetries = document.getElementById("cfg-retries");
+    const cfgPytestArgs = document.getElementById("cfg-pytest-args");
+    const cfgStaticGates = document.getElementById("cfg-static-gates");
+    const cfgRedGreen = document.getElementById("cfg-red-green");
+    const cfgHoldout = document.getElementById("cfg-holdout");
+    const cfgQueue = document.getElementById("cfg-queue");
+    const cfgAutopr = document.getElementById("cfg-autopr");
+    const promptEditorArea = document.getElementById("prompt-editor-area");
+    const promptEditorLabel = document.getElementById("prompt-editor-label");
+    const studioStatus = document.getElementById("studio-status");
+
+    async function initStudioData() {
+      const [defRes, polRes] = await Promise.all([
+        fetch("/api/prompts/defaults").catch(() => null),
+        fetch("/api/policy").catch(() => null),
+      ]);
+      if (defRes && defRes.ok) defaultPrompts = (await defRes.json()).prompts || {};
+      if (polRes && polRes.ok) {
+        const p = await polRes.json();
+        setRadioVal("llm_provider", p.llm_provider || "gemini");
+        setRadioVal("worker_backend", p.worker_backend || "gemini_sandbox");
+        cfgLocalCmd.value = p.local_agent_cmd || "";
+        syncWorkerBackendVisibility();
+        cfgPlannerModel.value = p.planner_model || "gemini-3.8-flash";
+        cfgReviewModel.value = p.review_model || "gemini-4-neon";
+        cfgSafeTokens.value = p.safe_worker_tokens ?? 45000;
+        cfgPlannerDecider.checked = Boolean(p.use_planner_decider);
+        cfgBudgetGate.checked = Boolean(p.require_budget_approval);
+        cfgTierReview.checked = Boolean(p.enable_tier_review);
+        cfgIntakeModel.value = p.intake_model || "gemini-4-hydrogen";
+        cfgBuilderAgent.value = p.builder_agent || "antigravity-preview-09-2026";
+        cfgHoldoutModel.value = p.holdout_model || "gemini-4-hydrogen";
+        cfgCheckerModel.value = p.checker_model || "gemini-decision-1";
+        cfgBuilderTokens.value = p.max_builder_tokens ?? 120000;
+        cfgIntakeTemp.value = p.intake_temperature ?? 0.2;
+        cfgIntakeThinking.value = p.intake_thinking_level || "";
+        cfgBudget.value = p.max_budget_usd ?? 50;
+        cfgFocus.value = p.product_focus || "";
+        cfgRules.value = p.rules || "";
+        cfgRepo.value = p.repo_url || "";
+        cfgMaxCtx.value = p.max_context_chars ?? 10000;
+        cfgCustomCtx.value = p.custom_context || "";
+        const pct = Math.round((p.pass_threshold || 0.8) * 100);
+        cfgBar.value = pct;
+        cfgBarVal.textContent = `${pct}%`;
+        cfgRetries.value = p.max_retries ?? 1;
+        cfgPytestArgs.value = p.pytest_args || "-q";
+        cfgStaticGates.checked = p.enable_static_gates !== false;
+        cfgRedGreen.checked = p.enable_red_green_check !== false;
+        cfgHoldout.checked = Boolean(p.holdout_checks);
+        cfgQueue.checked = Boolean(p.queue_when_busy);
+        cfgAutopr.checked = Boolean(p.auto_open_pr);
+        selectedContextFiles = new Set(p.selected_context_files || []);
+        const ov = p.prompt_overrides || {};
+        ["planner", "ticket_writer", "managed_builder", "holdout_qa", "checker"].forEach((r) => {
+          promptDrafts[r] = ov[r] || defaultPrompts[r] || "";
+        });
+        syncPromptEditor(activePromptRole);
+      }
     }
 
-    async function startRecording() {
-      showError("");
+    function syncPromptEditor(role) {
+      activePromptRole = role;
+      document.querySelectorAll("[data-prole]").forEach((b) => b.classList.toggle("btn-primary", b.getAttribute("data-prole") === role));
+      promptEditorLabel.textContent = `System Prompt · ${role}`;
+      promptEditorArea.value = promptDrafts[role] || defaultPrompts[role] || "";
+    }
+    promptEditorArea.addEventListener("input", () => { promptDrafts[activePromptRole] = promptEditorArea.value; });
+    document.querySelectorAll("[data-prole]").forEach((b) => b.addEventListener("click", () => syncPromptEditor(b.getAttribute("data-prole"))));
+    document.getElementById("reset-prompt-btn").addEventListener("click", () => {
+      promptDrafts[activePromptRole] = defaultPrompts[activePromptRole] || "";
+      promptEditorArea.value = promptDrafts[activePromptRole];
+    });
+
+    async function scanRepoFilesAndPreview() {
+      const repo = cfgRepo.value.trim();
+      const res = await fetch(`/api/context/files?repo_url=${encodeURIComponent(repo)}`).catch(() => null);
+      if (!res || !res.ok) { ctxFileList.textContent = "Repository not in ALLOWED_REPOS."; return; }
+      const data = await res.json();
+      ctxFileList.innerHTML = (data.files || [])
+        .map((f) => `<label class="check"><input type="checkbox" data-cfile="${esc(f.path)}" ${selectedContextFiles.has(f.path) ? "checked" : ""} /><span>${esc(f.path)} (${f.size} B)</span></label>`)
+        .join("") || "No candidate files found.";
+      ctxFileList.querySelectorAll("input[data-cfile]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const p = cb.getAttribute("data-cfile");
+          if (cb.checked) selectedContextFiles.add(p); else selectedContextFiles.delete(p);
+        });
+      });
+      ctxPreviewLabel.textContent = `Context Preview (${fmtNum(data.char_count)} chars · ~${fmtNum(data.estimated_tokens)} tok)`;
+      ctxPreviewBox.textContent = data.assembled_preview || "";
+    }
+
+    document.getElementById("save-studio-btn").addEventListener("click", async () => {
+      studioStatus.textContent = "Saving…";
+      const overrides = {};
+      ["planner", "ticket_writer", "managed_builder", "holdout_qa", "checker"].forEach((r) => {
+        const v = (promptDrafts[r] || "").trim();
+        if (v && v !== (defaultPrompts[r] || "").trim()) overrides[r] = v;
+      });
+      const res = await fetch("/api/policy", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-Passcode": getPasscode() },
+        body: JSON.stringify({
+          product_focus: cfgFocus.value.trim(),
+          rules: cfgRules.value.trim(),
+          pass_threshold: Number(cfgBar.value) / 100,
+          max_retries: Number(cfgRetries.value),
+          repo_url: cfgRepo.value.trim(),
+          llm_provider: getRadioVal("llm_provider", "gemini"),
+          worker_backend: getRadioVal("worker_backend", "gemini_sandbox"),
+          local_agent_cmd: cfgLocalCmd.value.trim(),
+          use_planner_decider: cfgPlannerDecider.checked,
+          require_budget_approval: cfgBudgetGate.checked,
+          enable_tier_review: cfgTierReview.checked,
+          review_model: cfgReviewModel.value.trim() || "gemini-4-neon",
+          planner_model: cfgPlannerModel.value.trim() || "gemini-3.8-flash",
+          safe_worker_tokens: Number(cfgSafeTokens.value) || 45000,
+          intake_model: cfgIntakeModel.value.trim() || "gemini-4-hydrogen",
+          intake_temperature: Number(cfgIntakeTemp.value) || 0.2,
+          intake_thinking_level: cfgIntakeThinking.value || null,
+          builder_agent: cfgBuilderAgent.value.trim() || "antigravity-preview-09-2026",
+          max_builder_tokens: Number(cfgBuilderTokens.value) || 120000,
+          holdout_model: cfgHoldoutModel.value.trim() || "gemini-4-hydrogen",
+          checker_model: cfgCheckerModel.value.trim() || "gemini-decision-1",
+          prompt_overrides: overrides,
+          selected_context_files: Array.from(selectedContextFiles),
+          custom_context: cfgCustomCtx.value,
+          max_context_chars: Number(cfgMaxCtx.value) || 10000,
+          enable_static_gates: cfgStaticGates.checked,
+          enable_red_green_check: cfgRedGreen.checked,
+          holdout_checks: cfgHoldout.checked,
+          pytest_args: cfgPytestArgs.value.trim() || "-q",
+          queue_when_busy: cfgQueue.checked,
+          auto_open_pr: cfgAutopr.checked,
+          max_budget_usd: Number(cfgBudget.value) || 50,
+        }),
+      });
+      if (res.ok) {
+        studioStatus.className = "msg-ok mono";
+        studioStatus.textContent = "Saved";
+        refreshStatusAndQueue();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        studioStatus.className = "msg-err mono";
+        studioStatus.textContent = err.detail || "Unlock passcode first.";
+      }
+    });
+
+    document.querySelectorAll("[data-stab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.getAttribute("data-stab");
+        document.querySelectorAll("[data-stab]").forEach((b) => b.classList.toggle("active", b === btn));
+        ["models", "prompts", "context", "pipeline"].forEach((t) => document.getElementById(`stab-${t}`).classList.toggle("hidden", t !== tab));
+        if (tab === "context") scanRepoFilesAndPreview();
+      });
+    });
+
+    document.getElementById("open-studio-btn").addEventListener("click", () => initStudioData().then(() => studioDialog.showModal()));
+    document.getElementById("close-studio-btn").addEventListener("click", () => studioDialog.close());
+    document.getElementById("scan-repo-btn").addEventListener("click", scanRepoFilesAndPreview);
+    cfgBar.addEventListener("input", () => { cfgBarVal.textContent = `${cfgBar.value}%`; });
+
+    passcodeToggle.addEventListener("click", () => {
+      const hidden = passcodeDrawer.classList.toggle("hidden");
+      passcodeToggle.setAttribute("aria-expanded", String(!hidden));
+      if (!hidden) passcodeInput.focus();
+    });
+    passcodeBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/passcode-check", { method: "POST", headers: { "X-Passcode": getPasscode() } }).catch(() => null);
+      if (res && res.ok) {
+        passcodeLabel.textContent = "Unlocked";
+        passcodeDrawer.classList.add("hidden");
+        orderError.classList.add("hidden");
+      } else {
+        passcodeLabel.textContent = "Invalid passcode";
+      }
+    });
+
+    async function startRec() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showError("Mic unavailable — use Upload or Sample.");
+        orderError.textContent = "Microphone unavailable in this browser.";
+        orderError.classList.remove("hidden");
         return;
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
-        const preferred = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-          ? "audio/webm;codecs=opus"
-          : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
-        mediaRecorder = preferred ? new MediaRecorder(stream, { mimeType: preferred }) : new MediaRecorder(stream);
+        mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach((tr) => tr.stop());
@@ -850,52 +2344,86 @@
         mediaRecorder.start();
         recordBtn.classList.add("recording");
         recordLabel.textContent = "Listening…";
-        recordSub.textContent = "Release to dispatch";
       } catch {
-        showError("Mic denied — use Upload or Sample.");
+        orderError.textContent = "Microphone permission denied.";
+        orderError.classList.remove("hidden");
       }
     }
-
-    function stopRecording() {
+    function stopRec() {
       if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
       recordBtn.classList.remove("recording");
-      recordLabel.textContent = "Order lah";
-      recordSub.textContent = "Hold to talk";
+      recordLabel.textContent = "Voice";
     }
-
-    passcodeToggle.addEventListener("click", () => {
-      const open = passcodeDrawer.classList.toggle("hidden");
-      passcodeToggle.setAttribute("aria-expanded", String(!open));
-    });
-    passcodeBtn.addEventListener("click", checkPasscode);
-    tabRules.addEventListener("click", () => switchRightTab("rules"));
-    tabOrder.addEventListener("click", () => switchRightTab("order"));
-    chipLive.addEventListener("click", () => { if (liveTicket) renderTicket(liveTicket); });
-    chipPass.addEventListener("click", () => loadDemo("demo-pass"));
-    chipFail.addEventListener("click", () => loadDemo("demo-fail"));
-    policyBar.addEventListener("input", () => { policyBarVal.textContent = `${policyBar.value}%`; });
-    savePolicyBtn.addEventListener("click", savePolicy);
-
-    recordBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); startRecording(); });
-    recordBtn.addEventListener("pointerup", stopRecording);
-    recordBtn.addEventListener("pointercancel", stopRecording);
+    recordBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); startRec(); });
+    recordBtn.addEventListener("pointerup", stopRec);
+    recordBtn.addEventListener("pointercancel", stopRec);
     audioUpload.addEventListener("change", () => {
       const f = audioUpload.files && audioUpload.files[0];
       if (f) submitOrder({ audioBlob: f, filename: f.name });
       audioUpload.value = "";
     });
     sampleBtn.addEventListener("click", () => submitOrder({ text: SAMPLE_ORDER }));
-    sendTextBtn.addEventListener("click", () => {
-      const val = textOrder.value.trim();
-      if (!val) { showError("Describe an outcome first."); return; }
-      submitOrder({ text: val });
+    sendTextBtn.addEventListener("click", () => { const v = textOrder.value.trim(); if (v) submitOrder({ text: v }); });
+    textOrder.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.isComposing) {
+        e.preventDefault();
+        const v = textOrder.value.trim();
+        if (v) submitOrder({ text: v });
+      }
     });
-    approveBtn.addEventListener("click", () => postAction("run"));
-    acceptBtn.addEventListener("click", () => postAction("accept"));
-    rejectBtn.addEventListener("click", () => postAction("reject"));
 
-    loadDemo("demo-pass");
-    loadPolicy();
+    document.getElementById("stop-run-btn").addEventListener("click", async () => {
+      if (launchAbortCtrl) launchAbortCtrl.abort();
+      stopPolling();
+      if (currentTicket && !currentTicket.recorded_demo && ["queued", "building", "checking"].includes(currentTicket.state)) {
+        await postTicketAction("cancel");
+      } else {
+        liveBanner.classList.add("hidden");
+      }
+    });
+
+    async function approveBudgetMode(mode) {
+      if (!currentTicket) return;
+      const res = await fetch(`/api/tickets/${currentTicket.id}/approve-budget`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Passcode": getPasscode() },
+        body: JSON.stringify({ mode }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401) passcodeDrawer.classList.remove("hidden");
+        orderError.textContent = data.detail || `Failed (${res.status})`;
+        orderError.classList.remove("hidden");
+        return;
+      }
+      if (data.state === "building") switchMainTab("trace");
+      renderTicket(data);
+    }
+    document.getElementById("go-step-btn").addEventListener("click", () => approveBudgetMode("step_gated"));
+    document.getElementById("go-auto-btn").addEventListener("click", () => approveBudgetMode("lights_out"));
+
+    document.getElementById("load-coms-btn").addEventListener("click", async () => {
+      if (!currentTicket) return;
+      const pre = document.getElementById("coms-pre");
+      pre.textContent = "Loading .factory/coms/ artifacts…";
+      const res = await fetch(`/api/tickets/${currentTicket.id}/coms`).catch(() => null);
+      if (res && res.ok) {
+        const data = await res.json();
+        pre.textContent = JSON.stringify(data.artifacts || {}, null, 2);
+      } else {
+        pre.textContent = "No .factory/coms/ artifacts recorded for this run.";
+      }
+    });
+
+    document.getElementById("approve-btn").addEventListener("click", () => postTicketAction("run"));
+    document.getElementById("accept-btn").addEventListener("click", () => postTicketAction("accept"));
+    document.getElementById("reject-btn").addEventListener("click", () => postTicketAction("reject"));
+
+    const hashMatch = window.location.hash.match(/ticket=([a-zA-Z0-9_-]+)/);
+    loadTicketById(hashMatch ? hashMatch[1] : "demo-pass");
+    initStudioData();
+    refreshStatusAndQueue();
+    setInterval(refreshStatusAndQueue, 5000);
   </script>
 </body>
 </html>
